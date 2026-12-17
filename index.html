@@ -27,7 +27,7 @@
     .card { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .card-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Interaktiv Buss-ritning byggd med riktiga HTML-knappar för 100% iPhone-stöd */
+    /* Interaktiv Buss-ritning */
     .bus-diagram {
       background: #2C353D;
       border-radius: 16px;
@@ -106,17 +106,41 @@
       font-size: 15px; background: #FAFAFC; color: var(--text); margin-bottom: 8px;
     }
 
-    /* Kort */
+    /* Kort med symbolisk bild */
     .part-card {
       border: 1px solid #E5E5EA; border-radius: 12px; padding: 12px; margin-bottom: 10px;
       background: #FFFFFF;
     }
-    .part-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .part-name { font-size: 16px; font-weight: 700; color: var(--dark); }
-    .part-cat { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #F2F2F7; color: var(--primary); white-space: nowrap; }
-    .part-loc { font-size: 13px; color: var(--blue); font-weight: 600; margin-top: 5px; }
+    .part-main {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .part-icon-box {
+      flex: 0 0 56px;
+      height: 56px;
+      background: #F4F6F9;
+      border: 1px solid #E1E5EB;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+    }
+    .part-icon-box svg {
+      width: 42px;
+      height: 42px;
+    }
+    .part-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .part-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .part-name { font-size: 15px; font-weight: 700; color: var(--dark); line-height: 1.3; }
+    .part-cat { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: #F2F2F7; color: var(--primary); white-space: nowrap; }
+    .part-loc { font-size: 12px; color: var(--blue); font-weight: 600; margin-top: 4px; }
     .part-desc { font-size: 13px; color: #3A3A3C; margin-top: 5px; line-height: 1.4; }
-    .part-tip { font-size: 12px; color: #8E44AD; background: #F8F0FC; padding: 6px 8px; border-radius: 6px; margin-top: 6px; }
+    .part-tip { font-size: 12px; color: #8E44AD; background: #F8F0FC; padding: 6px 8px; border-radius: 6px; margin-top: 8px; }
     .detail-btn {
       margin-top: 8px; width: 100%; padding: 8px; background: #F2F2F7; color: var(--dark);
       border: 1px solid #D1D1D6; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -125,6 +149,12 @@
     /* Modaler */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; padding: 15px; }
     .modal-content { background: white; border-radius: 16px; padding: 18px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; }
+    .modal-icon-preview {
+      width: 90px; height: 90px; margin: 0 auto 12px; background: #F4F6F9;
+      border-radius: 16px; display: flex; justify-content: center; align-items: center;
+      border: 1px solid #E1E5EB;
+    }
+    .modal-icon-preview svg { width: 68px; height: 68px; }
     .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; color: white; cursor: pointer; margin-top: 6px; }
     .btn-primary { background: var(--primary); }
     .btn-dark { background: var(--dark); }
@@ -143,7 +173,7 @@
     <p>NL 313 CNG • Motor E2876 • 3-Axlar (RAS)</p>
   </div>
 
-  <!-- Interaktiv Buss-ritning med HTML-knappar -->
+  <!-- Interaktiv Buss-ritning -->
   <div class="card">
     <div class="card-title">
       <span>TRYCK PÅ EN DEL AV BUSSEN:</span>
@@ -167,8 +197,8 @@
         </button>
       </div>
 
-      <button type="button" class="bus-chassis-btn" id="btn-zone-chassis" onclick="selectZone('chassis', 'Chassi, Luft &amp; 3 Axlar')">
-        CHASSI: EBS-BROMSAR, LUFTTORK &amp; 3-AXEL (RAS)
+      <button type="button" class="bus-chassis-btn" id="btn-zone-chassis_all" onclick="selectZone('chassis_all', 'Chassi, Broms &amp; 3 Axlar')">
+        CHASSI: BROMSAR, LUFTTORK &amp; 3-AXEL (RAS)
       </button>
 
       <div class="bus-wheels">
@@ -185,14 +215,15 @@
   <div class="card">
     <div class="chips">
       <button type="button" class="chip active" id="chip-all" onclick="selectZone('all', 'Alla delar')">Alla (<span id="count_all">0</span>)</button>
+      <button type="button" class="chip" id="chip-broms" onclick="selectZone('broms', 'Bromssystem')">Broms</button>
       <button type="button" class="chip" id="chip-cng" onclick="selectZone('cng', 'Taket (CNG)')">CNG-Gas</button>
       <button type="button" class="chip" id="chip-engine" onclick="selectZone('engine', 'Motor E2876')">Motor</button>
-      <button type="button" class="chip" id="chip-chassis" onclick="selectZone('chassis', 'Chassi &amp; Axlar')">Axlar/Broms</button>
+      <button type="button" class="chip" id="chip-chassis" onclick="selectZone('chassis', 'Axlar &amp; Luft')">Axlar/Luft</button>
       <button type="button" class="chip" id="chip-doors" onclick="selectZone('doors', 'Dörrar')">Dörrar</button>
       <button type="button" class="chip" id="chip-front" onclick="selectZone('front', 'Front/El')">Front/El</button>
     </div>
 
-    <input type="text" id="search_box" placeholder="Sök del, placering eller fel (t.ex. RAS, gas, EBS)..." oninput="renderParts()" />
+    <input type="text" id="search_box" placeholder="Sök del (t.ex. bromsok, slitagegivare, RAS, gas)..." oninput="renderParts()" />
     <button type="button" class="btn btn-dark" onclick="openAddModal()">+ Lägg till egen del / anteckning</button>
   </div>
 
@@ -204,9 +235,10 @@
   <!-- Modal för detaljer -->
   <div class="modal" id="detail_modal">
     <div class="modal-content">
-      <span id="det_cat" class="part-cat"></span>
-      <h2 id="det_name" style="margin:8px 0;font-size:19px;color:var(--dark);"></h2>
-      <div id="det_loc" class="part-loc" style="margin-bottom:10px;"></div>
+      <div id="det_icon" class="modal-icon-preview"></div>
+      <div style="text-align:center;"><span id="det_cat" class="part-cat"></span></div>
+      <h2 id="det_name" style="margin:8px 0;font-size:19px;color:var(--dark);text-align:center;"></h2>
+      <div id="det_loc" class="part-loc" style="margin-bottom:10px;text-align:center;"></div>
       <p id="det_desc" style="font-size:14px;line-height:1.5;color:#2C2C2E;"></p>
       <div id="det_tip" class="part-tip" style="font-size:13px;margin-bottom:12px;"></div>
       <button type="button" class="btn btn-dark" onclick="closeDetailModal()">Stäng</button>
@@ -218,25 +250,26 @@
     <div class="modal-content">
       <h3 style="margin-top:0;">Lägg till ny del i MAN A44</h3>
       <label>Delens namn (Svenska / Tekniskt):</label>
-      <input type="text" id="new_name" placeholder="t.ex. Gastrycksgivare" />
+      <input type="text" id="new_name" placeholder="t.ex. Bromsok bak vänster" />
 
       <label>Sektion på bussen:</label>
       <select id="new_zone">
+        <option value="broms">Bromssystem</option>
         <option value="engine">Motorrum Bak (E2876)</option>
         <option value="cng">Taket (CNG-gassystem)</option>
-        <option value="chassis">Chassi, Luft &amp; 3 Axlar</option>
+        <option value="chassis">Axlar, Luft &amp; Drivlina</option>
         <option value="doors">Dörrar &amp; Kaross</option>
         <option value="front">Front &amp; Förarplats</option>
       </select>
 
       <label>Exakt placering på A44 (15M):</label>
-      <input type="text" id="new_loc" placeholder="t.ex. Vänster sida i motorrummet" />
+      <input type="text" id="new_loc" placeholder="t.ex. 3:e axeln höger sida" />
 
       <label>Funktion &amp; Beskrivning:</label>
       <textarea id="new_desc" rows="3" placeholder="Vad gör delen..."></textarea>
 
       <label>Kontroll / Vanligt fel (Valfritt):</label>
-      <input type="text" id="new_tip" placeholder="t.ex. Kontrollera läckage med såpvatten" />
+      <input type="text" id="new_tip" placeholder="t.ex. Kontrollera glidpinnar" />
 
       <button type="button" class="btn btn-primary" onclick="saveCustomPart()">Spara del</button>
       <button type="button" class="btn btn-muted" onclick="closeAddModal()">Avbryt</button>
@@ -244,32 +277,61 @@
   </div>
 
 <script>
+  var svgIcons = {
+    disc: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#CFD8DC" stroke="#37474F" stroke-width="3"/><circle cx="32" cy="32" r="16" fill="none" stroke="#607D8B" stroke-width="2" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="7" fill="#37474F"/><path d="M44 12 A24 24 0 0 1 54 36 L44 34 A14 14 0 0 0 38 18 Z" fill="#E4002B"/></svg>',
+    cylinder: '<svg viewBox="0 0 64 64"><rect x="12" y="18" width="26" height="28" rx="4" fill="#455A64"/><rect x="38" y="22" width="10" height="20" rx="2" fill="#78909C"/><line x1="48" y1="32" x2="60" y2="32" stroke="#E4002B" stroke-width="4"/><line x1="6" y1="25" x2="12" y2="25" stroke="#0288D1" stroke-width="3"/><line x1="6" y1="39" x2="12" y2="39" stroke="#0288D1" stroke-width="3"/></svg>',
+    pads: '<svg viewBox="0 0 64 64"><path d="M14 22 Q32 14 50 22 L46 34 Q32 28 18 34 Z" fill="#37474F"/><path d="M16 36 Q32 30 48 36 L46 44 Q32 39 18 44 Z" fill="#E4002B"/><path d="M32 18 L32 8 L46 8" fill="none" stroke="#FF9800" stroke-width="2.5"/></svg>',
+    sensor: '<svg viewBox="0 0 64 64"><rect x="24" y="14" width="16" height="26" rx="3" fill="#0277BD"/><rect x="28" y="40" width="8" height="12" fill="#90A4AE"/><path d="M32 14 C32 6, 48 6, 48 16" fill="none" stroke="#E4002B" stroke-width="3"/><circle cx="32" cy="24" r="3" fill="#FFF"/></svg>',
+    hose: '<svg viewBox="0 0 64 64"><path d="M14 48 C14 20, 50 44, 50 16" fill="none" stroke="#263238" stroke-width="6" stroke-linecap="round"/><rect x="8" y="44" width="12" height="8" rx="1" fill="#FFB300"/><rect x="44" y="12" width="12" height="8" rx="1" fill="#FFB300"/></svg>',
+    tank: '<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="24" rx="12" fill="#2E7D32" stroke="#1B5E20" stroke-width="2"/><line x1="22" y1="20" x2="22" y2="44" stroke="#A5D6A7" stroke-width="2"/><line x1="42" y1="20" x2="42" y2="44" stroke="#A5D6A7" stroke-width="2"/><rect x="54" y="28" width="6" height="8" fill="#FFB300"/></svg>',
+    valve: '<svg viewBox="0 0 64 64"><rect x="22" y="10" width="20" height="16" rx="2" fill="#E4002B"/><rect x="28" y="26" width="8" height="10" fill="#546E7A"/><path d="M12 36 L52 36 L52 46 L12 46 Z" fill="#37474F"/><circle cx="32" cy="41" r="4" fill="#FFB300"/></svg>',
+    engine: '<svg viewBox="0 0 64 64"><rect x="14" y="22" width="36" height="24" rx="4" fill="#C62828"/><rect x="20" y="14" width="24" height="8" rx="2" fill="#455A64"/><circle cx="24" cy="34" r="5" fill="#ECEFF1"/><circle cx="40" cy="34" r="5" fill="#ECEFF1"/><rect x="8" y="28" width="6" height="12" fill="#78909C"/></svg>',
+    axle: '<svg viewBox="0 0 64 64"><rect x="8" y="14" width="10" height="36" rx="3" fill="#263238"/><rect x="46" y="14" width="10" height="36" rx="3" fill="#263238"/><line x1="18" y1="32" x2="46" y2="32" stroke="#EF6C00" stroke-width="6"/><circle cx="32" cy="32" r="7" fill="#37474F"/></svg>',
+    airbag: '<svg viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="6" rx="2" fill="#546E7A"/><path d="M20 18 Q12 26 20 32 Q12 38 20 46 L44 46 Q52 38 44 32 Q52 26 44 18 Z" fill="#263238"/><rect x="18" y="46" width="28" height="6" rx="2" fill="#546E7A"/></svg>',
+    door: '<svg viewBox="0 0 64 64"><rect x="12" y="10" width="40" height="44" rx="3" fill="#00838F" stroke="#004D40" stroke-width="2"/><line x1="32" y1="10" x2="32" y2="54" stroke="#FFFFFF" stroke-width="2"/><rect x="17" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/><rect x="37" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/></svg>',
+    el: '<svg viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="30" rx="4" fill="#1E252B"/><rect x="18" y="12" width="8" height="6" fill="#E4002B"/><rect x="38" y="12" width="8" height="6" fill="#0277BD"/><path d="M34 23 L26 34 L32 34 L29 43 L38 32 L32 32 Z" fill="#FFCA28"/></svg>'
+  };
+
   var defaultParts = [
-    { zone: "cng", cat: "CNG-Gas", name: "CNG-Gastankar (Komposit/Stål)", loc: "Taket (under takkåpan fram/mitten)", desc: "Lagrar komprimerad naturgas/biogas vid ca 200 bar tryck.", tip: "Kontrollera fästband, sprickor och besiktningsdatum." },
-    { zone: "cng", cat: "CNG-Gas", name: "Magnetventiler på tankar (Tankventiler)", loc: "Direkt på varje gastank på taket", desc: "Öppnar och stänger gastillförseln elektriskt vid tändning på/av.", tip: "Om en tank inte töms: kontrollera 24V-spolen på ventilen." },
-    { zone: "cng", cat: "CNG-Gas", name: "PRD-Säkerhetsventiler (Smältsäkring)", loc: "På gastankarna på taket", desc: "Släpper ut gas kontrollerat vid extrem värme/brand (ca 110°C).", tip: "Får aldrig målas över eller blockeras." },
-    { zone: "cng", cat: "CNG-Gas", name: "Högtrycksfilter (CNG-filter)", loc: "Taket / Bakre gasledning före regulator", desc: "Filtrerar bort olja och partiklar från kompressorn innan gasen når motorn.", tip: "Dränera och byt filterinsats vid serviceintervall." },
+    // BROMS
+    { icon: "disc", zone: "broms", cat: "Broms", name: "Bromsok (Skivbromsok Knorr-Bremse)", loc: "Vid samtliga 6 hjul (Axel 1, 2 och 3)", desc: "Pressar bromsbeläggen mot bromsskivan med hjälp av bromscylinderns tryckstång.", tip: "Kontrollera att oket löper lätt på glidpinnarna (styrbultarna) och att gummidamaskerna är hela." },
+    { icon: "cylinder", zone: "broms", cat: "Broms", name: "Bromscylinder & Fjäderbromscylinder", loc: "Monterade direkt på bromsoken på alla 3 axlar", desc: "Membrancylindrar (fram) sköter färdbroms; Kombicylindrar med fjäder (bak) sköter både färdbroms och parkeringsbroms.", tip: "Om parkeringsbromsen inte släpper: kontrollera lufttryck i fjäderkammaren eller lossa mekaniska lossningsbulten vid bogsering." },
+    { icon: "disc", zone: "broms", cat: "Broms", name: "Bromsskiva (Ventilerad)", loc: "Monterad på hjulnaven på alla 6 hjul", desc: "Roterar med hjulet och bromsas av beläggen. Kyls genom interna luftkanaler.", tip: "Mät skivans tjocklek (min-mått instansat på skivan) och kontrollera djupa värmesprickor." },
+    { icon: "pads", zone: "broms", cat: "Broms", name: "Bromsbelägg (Bromsklossar)", loc: "Inuti varje bromsok (2 st per hjul, totalt 12 st)", desc: "Friktionsbelägg som slits mot bromsskivan vid inbromsning.", tip: "Byt alltid belägg parvis på hela axeln (vänster + höger) och rengör beläggstyrningarna i oket." },
+    { icon: "pads", zone: "broms", cat: "Broms", name: "Slitagegivare (Beläggslitagegivare)", loc: "Inbyggd i bromsbeläggen / bromsoket på alla 6 hjul", desc: "Mäter kontinuerligt kvarvarande tjocklek på bromsbeläggen och varnar på instrumentpanelen.", tip: "Byts alltid i samband med byte av bromsbelägg. Kontrollera kablage mot skav." },
+    { icon: "sensor", zone: "broms", cat: "Broms", name: "ABS-givare & Polhjul (Varvtalsgivare)", loc: "I hjulnavet vid varje hjul", desc: "Läser hjulets rotationshastighet till EBS-styrdonet för att förhindra hjullåsning och slirning (ASR).", tip: "Tryck in givaren helt mot polhjulet vid montering; fel luftgap ger ABS/EBS-felkod." },
+    { icon: "hose", zone: "broms", cat: "Broms", name: "Bromsslangar (Tryckluftsslangar)", loc: "Mellan chassi och bromscylindrar på alla axlar", desc: "Flexibla luftslangar som tål styrutslag och fjädringsrörelser.", tip: "Särskilt utsatta på 1:a axeln och styrande 3:e axeln (RAS) – kontrollera sprickor och skav." },
+    { icon: "valve", zone: "broms", cat: "Broms", name: "EBS-Axelmodulator", loc: "Chassi vid framaxel, drivaxel och 3:e axel", desc: "Reglerar bromstrycket blixtsnabbt elektroniskt till bromscylindrarna.", tip: "Kontrollera elkontakter och luftläckage vid felkoder på EBS." },
 
-    { zone: "engine", cat: "Motor E2876", name: "Gastrycksregulator (Reducerventil)", loc: "Motorrum bak, vänster/övre sida", desc: "Sänker gastrycket från 200 bar till ca 7-8 bar arbetstryck till motorn.", tip: "Värms av kylvätska – kontrollera kylvätskeslangar så den inte fryser!" },
-    { zone: "engine", cat: "Motor E2876", name: "Gasinjektorer (Gasventiler)", loc: "På insugningsröret (6 st, en per cylinder)", desc: "Doserar exakt mängd gas till varje cylinder styrt av motorstyrdonet (ME7).", tip: "Ojämn tomgång/misständning beror ofta på kärvande gasinjektor." },
-    { zone: "engine", cat: "Motor E2876", name: "Tändspolar & Tändstift (CNG)", loc: "Topplocket under ventilkåpan (6 st)", desc: "CNG-motorer kräver hög tändspänning och speciella iridium-tändstift.", tip: "Känsliga för fukt; kontrollera tändhattar vid felkod på misständning." },
-    { zone: "engine", cat: "Motor E2876", name: "Bredbandslambdasond", loc: "Avgasröret före katalysatorn", desc: "Mäter syrehalten i avgaserna för exakt bränsle/luft-blandning (Lambda = 1).", tip: "Vanlig orsak till hög bränsleförbrukning eller avgasfelkod." },
-    { zone: "engine", cat: "Motor E2876", name: "Gasspjäll (Elektroniskt spjällhus)", loc: "Mellan laddluftkylare och insug", desc: "Reglerar luftmängden in i gasmotorn.", tip: "Rengör spjällhuset från sot/olja om tomgången pendlar." },
-    { zone: "engine", cat: "Motor E2876", name: "Kylpaket & Hydrostatisk fläkt", loc: "Vänster sida i motorrummet bak", desc: "Kyler kylvätska och laddluft (Intercooler). Gasmotorer går varmare än diesel.", tip: "Blås rent kylaren regelbundet; kontrollera hydrauloljenivå för fläkten." },
+    // CNG TAKET
+    { icon: "tank", zone: "cng", cat: "CNG-Gas", name: "CNG-Gastankar (Komposit/Stål)", loc: "Taket (under takkåpan fram/mitten)", desc: "Lagrar komprimerad naturgas/biogas vid ca 200 bar tryck.", tip: "Kontrollera fästband, sprickor och besiktningsdatum." },
+    { icon: "valve", zone: "cng", cat: "CNG-Gas", name: "Magnetventiler på tankar (Tankventiler)", loc: "Direkt på varje gastank på taket", desc: "Öppnar och stänger gastillförseln elektriskt vid tändning på/av.", tip: "Om en tank inte töms: kontrollera 24V-spolen på ventilen." },
+    { icon: "valve", zone: "cng", cat: "CNG-Gas", name: "PRD-Säkerhetsventiler (Smältsäkring)", loc: "På gastankarna på taket", desc: "Släpper ut gas kontrollerat vid extrem värme/brand (ca 110°C).", tip: "Får aldrig målas över eller blockeras." },
+    { icon: "cylinder", zone: "cng", cat: "CNG-Gas", name: "Högtrycksfilter (CNG-filter)", loc: "Taket / Bakre gasledning före regulator", desc: "Filtrerar bort olja och partiklar från kompressorn innan gasen når motorn.", tip: "Dränera och byt filterinsats vid serviceintervall." },
 
-    { zone: "chassis", cat: "3-Axel (RAS)", name: "RAS-Styrning (Bakaxelstyrning)", loc: "3:e axeln (löpaxeln längst bak)", desc: "Elektrohydrauliskt system som styr 3:e axeln i kurvor för minskad svängradie på 15m-bussen.", tip: "Vid fel på RAS låses axeln i mittläge. Kontrollera vinkelgivare och hydraulnivå." },
-    { zone: "chassis", cat: "Chassi & Luft", name: "Lufttork (APM / Air Processing)", loc: "Chassi före drivaxeln / vänster sida", desc: "Torkar tryckluften och fördelar trycket till bromskretsar och luftfjädring.", tip: "Byt torkpatron regelbundet för att förhindra frysning i ventiler vintertid." },
-    { zone: "chassis", cat: "Broms (EBS)", name: "EBS-Axelmodulator", loc: "Vid framaxel, drivaxel och 3:e axel", desc: "Styr bromstrycket elektroniskt till bromscylindrarna och läser ABS-givare.", tip: "Kontrollera kablage och luftläckage vid felkoder på EBS." },
-    { zone: "chassis", cat: "Chassi & Luft", name: "ECAS-Nivåventiler & Luftbälgar", loc: "Vid samtliga 3 axlar (6-8 luftbälgar)", desc: "Sköter bussens körhöjd och nigning (Kneeling) vid hållplatser.", tip: "Kontrollera nivåstagen (länkarmarna) på ECAS-givarna om bussen lutar." },
-    { zone: "chassis", cat: "Drivlina", name: "Automatväxellåda (ZF EcoLife / Voith)", loc: "Mellan motor E2876 och drivaxeln (2:a axeln)", desc: "Överför kraften med inbyggd retarder för mjuk inbromsning.", tip: "Kontrollera oljenivå och växellådskylare." },
+    // MOTOR E2876
+    { icon: "valve", zone: "engine", cat: "Motor E2876", name: "Gastrycksregulator (Reducerventil)", loc: "Motorrum bak, vänster/övre sida", desc: "Sänker gastrycket från 200 bar till ca 7-8 bar arbetstryck till motorn.", tip: "Värms av kylvätska – kontrollera kylvätskeslangar så den inte fryser!" },
+    { icon: "engine", zone: "engine", cat: "Motor E2876", name: "Gasinjektorer (Gasventiler)", loc: "På insugningsröret (6 st, en per cylinder)", desc: "Doserar exakt mängd gas till varje cylinder styrt av motorstyrdonet (ME7).", tip: "Ojämn tomgång/misständning beror ofta på kärvande gasinjektor." },
+    { icon: "el", zone: "engine", cat: "Motor E2876", name: "Tändspolar & Tändstift (CNG)", loc: "Topplocket under ventilkåpan (6 st)", desc: "CNG-motorer kräver hög tändspänning och speciella iridium-tändstift.", tip: "Känsliga för fukt; kontrollera tändhattar vid felkod på misständning." },
+    { icon: "sensor", zone: "engine", cat: "Motor E2876", name: "Bredbandslambdasond", loc: "Avgasröret före katalysatorn", desc: "Mäter syrehalten i avgaserna för exakt bränsle/luft-blandning (Lambda = 1).", tip: "Vanlig orsak till hög bränsleförbrukning eller avgasfelkod." },
+    { icon: "engine", zone: "engine", cat: "Motor E2876", name: "Gasspjäll (Elektroniskt spjällhus)", loc: "Mellan laddluftkylare och insug", desc: "Reglerar luftmängden in i gasmotorn.", tip: "Rengör spjällhuset från sot/olja om tomgången pendlar." },
+    { icon: "engine", zone: "engine", cat: "Motor E2876", name: "Kylpaket & Hydrostatisk fläkt", loc: "Vänster sida i motorrummet bak", desc: "Kyler kylvätska och laddluft (Intercooler). Gasmotorer går varmare än diesel.", tip: "Blås rent kylaren regelbundet; kontrollera hydrauloljenivå för fläkten." },
 
-    { zone: "doors", cat: "Dörrar", name: "Dörrmotorer / Luftcylindrar", loc: "Ovanför dörrbladen i takboxen", desc: "Öppnar och stänger dörr 1, 2 och 3 (tryckluft eller eldrivna).", tip: "Justera ändlägesgivare och dämpning om dörren slår hårt." },
-    { zone: "doors", cat: "Dörrar", name: "Klämskydd & Fotoceller", loc: "Dörrkanter och insteg", desc: "Förhindrar att passagerare kläms och öppnar dörren automatiskt vid motstånd.", tip: "Rengör fotoceller och kontrollera luftslangen i gummilisten." },
-    { zone: "doors", cat: "Kaross", name: "Rullstolsramp (Manuell/El)", loc: "Vid mittdörren (Dörr 2)", desc: "Fälls ut för rullstol/barnvagn och har säkerhetsbrytare kopplad till hållplatsbroms.", tip: "Bussen kan inte köra om rampens mikrobrytare indikerar att den är utfälld." },
+    // CHASSI & 3 AXLAR
+    { icon: "axle", zone: "chassis", cat: "3-Axel (RAS)", name: "RAS-Styrning (Bakaxelstyrning)", loc: "3:e axeln (löpaxeln längst bak)", desc: "Elektrohydrauliskt system som styr 3:e axeln i kurvor för minskad svängradie på 15m-bussen.", tip: "Vid fel på RAS låses axeln i mittläge. Kontrollera vinkelgivare och hydraulnivå." },
+    { icon: "cylinder", zone: "chassis", cat: "Axlar & Luft", name: "Lufttork (APM / Air Processing)", loc: "Chassi före drivaxeln / vänster sida", desc: "Torkar tryckluften och fördelar trycket till bromskretsar och luftfjädring.", tip: "Byt torkpatron regelbundet för att förhindra frysning i ventiler vintertid." },
+    { icon: "airbag", zone: "chassis", cat: "Axlar & Luft", name: "ECAS-Nivåventiler & Luftbälgar", loc: "Vid samtliga 3 axlar (6-8 luftbälgar)", desc: "Sköter bussens körhöjd och nigning (Kneeling) vid hållplatser.", tip: "Kontrollera nivåstagen (länkarmarna) på ECAS-givarna om bussen lutar." },
+    { icon: "axle", zone: "chassis", cat: "Drivlina", name: "Automatväxellåda (ZF EcoLife / Voith)", loc: "Mellan motor E2876 och drivaxeln (2:a axeln)", desc: "Överför kraften med inbyggd retarder för mjuk inbromsning.", tip: "Kontrollera oljenivå och växellådskylare." },
 
-    { zone: "front", cat: "Front/El", name: "Huvudcentral El (ZBR2 / FFR)", loc: "Bakom lucka vid förarplats / frontlucka", desc: "Bussens centraldator (ZBR2) och fordonsdator (FFR) samt säkringar och reläer.", tip: "Här finns diagnosuttaget (OBD) för MAN-cats." },
-    { zone: "front", cat: "Front/El", name: "Gasläckagevarnare (Gassensorer)", loc: "I taket, motorrummet och vid tankar", desc: "Varnar föraren med röd lampa och ljudsignal om gasläckage uppstår.", tip: "Sensorelementen har begränsad livslängd och byts enligt serviceplan." },
-    { zone: "front", cat: "Front/El", name: "24V Huvudbatterier & Huvudströmbrytare", loc: "Batterilåda vänster sida fram/mitten", desc: "Två 12V-batterier seriekopplade för 24V systemspänning.", tip: "Vänta alltid ca 2 minuter efter tändning av innan huvudbrytaren slås av." }
+    // DÖRRAR & KAROSS
+    { icon: "door", zone: "doors", cat: "Dörrar", name: "Dörrmotorer / Luftcylindrar", loc: "Ovanför dörrbladen i takboxen", desc: "Öppnar och stänger dörr 1, 2 och 3 (tryckluft eller eldrivna).", tip: "Justera ändlägesgivare och dämpning om dörren slår hårt." },
+    { icon: "sensor", zone: "doors", cat: "Dörrar", name: "Klämskydd & Fotoceller", loc: "Dörrkanter och insteg", desc: "Förhindrar att passagerare kläms och öppnar dörren automatiskt vid motstånd.", tip: "Rengör fotoceller och kontrollera luftslangen i gummilisten." },
+    { icon: "door", zone: "doors", cat: "Kaross", name: "Rullstolsramp (Manuell/El)", loc: "Vid mittdörren (Dörr 2)", desc: "Fälls ut för rullstol/barnvagn och har säkerhetsbrytare kopplad till hållplatsbroms.", tip: "Bussen kan inte köra om rampens mikrobrytare indikerar att den är utfälld." },
+
+    // FRONT & FÖRARPLATS
+    { icon: "el", zone: "front", cat: "Front/El", name: "Huvudcentral El (ZBR2 / FFR)", loc: "Bakom lucka vid förarplats / frontlucka", desc: "Bussens centraldator (ZBR2) och fordonsdator (FFR) samt säkringar och reläer.", tip: "Här finns diagnosuttaget (OBD) för MAN-cats." },
+    { icon: "sensor", zone: "front", cat: "Front/El", name: "Gasläckagevarnare (Gassensorer)", loc: "I taket, motorrummet och vid tankar", desc: "Varnar föraren med röd lampa och ljudsignal om gasläckage uppstår.", tip: "Sensorelementen har begränsad livslängd och byts enligt serviceplan." },
+    { icon: "el", zone: "front", cat: "Front/El", name: "24V Huvudbatterier & Huvudströmbrytare", loc: "Batterilåda vänster sida fram/mitten", desc: "Två 12V-batterier seriekopplade för 24V systemspänning.", tip: "Vänta alltid ca 2 minuter efter tändning av innan huvudbrytaren slås av." }
   ];
 
   var customParts = [];
@@ -281,6 +343,19 @@
 
   var activeZone = "all";
   var currentRenderedList = [];
+
+  function getIconForPart(p) {
+    if (p.icon && svgIcons[p.icon]) return svgIcons[p.icon];
+    var zoneFallback = {
+      broms: svgIcons.disc,
+      cng: svgIcons.tank,
+      engine: svgIcons.engine,
+      chassis: svgIcons.axle,
+      doors: svgIcons.door,
+      front: svgIcons.el
+    };
+    return zoneFallback[p.zone] || svgIcons.engine;
+  }
 
   function selectZone(zone, label) {
     activeZone = zone;
@@ -297,7 +372,10 @@
     for (var j = 0; j < busBtns.length; j++) {
       busBtns[j].classList.remove("active-zone");
     }
-    if (zone !== "all") {
+    if (zone === "chassis_all" || zone === "chassis" || zone === "broms") {
+      var chEl = document.getElementById("btn-zone-chassis_all");
+      if (chEl) chEl.classList.add("active-zone");
+    } else if (zone !== "all") {
       var bEl = document.getElementById("btn-zone-" + zone);
       if (bEl) bEl.classList.add("active-zone");
     }
@@ -314,7 +392,15 @@
     container.innerHTML = "";
 
     currentRenderedList = allParts.filter(function(p) {
-      var matchZone = (activeZone === "all") || (p.zone === activeZone);
+      var matchZone = false;
+      if (activeZone === "all") {
+        matchZone = true;
+      } else if (activeZone === "chassis_all") {
+        matchZone = (p.zone === "chassis" || p.zone === "broms");
+      } else {
+        matchZone = (p.zone === activeZone);
+      }
+
       var matchQuery = !q ||
         p.name.toLowerCase().indexOf(q) !== -1 ||
         p.loc.toLowerCase().indexOf(q) !== -1 ||
@@ -332,14 +418,21 @@
       var p = currentRenderedList[i];
       var card = document.createElement("div");
       card.className = "part-card";
+      var iconSvg = getIconForPart(p);
       var tipHtml = p.tip ? '<div class="part-tip">🔧 <b>Tips:</b> ' + escapeHtml(p.tip) + '</div>' : '';
+      
       card.innerHTML =
-        '<div class="part-top">' +
-          '<div class="part-name">' + escapeHtml(p.name) + '</div>' +
-          '<span class="part-cat">' + escapeHtml(p.cat) + '</span>' +
+        '<div class="part-main">' +
+          '<div class="part-icon-box">' + iconSvg + '</div>' +
+          '<div class="part-content">' +
+            '<div class="part-top">' +
+              '<div class="part-name">' + escapeHtml(p.name) + '</div>' +
+              '<span class="part-cat">' + escapeHtml(p.cat) + '</span>' +
+            '</div>' +
+            '<div class="part-loc">📍 ' + escapeHtml(p.loc) + '</div>' +
+            '<div class="part-desc">' + escapeHtml(p.desc) + '</div>' +
+          '</div>' +
         '</div>' +
-        '<div class="part-loc">📍 ' + escapeHtml(p.loc) + '</div>' +
-        '<div class="part-desc">' + escapeHtml(p.desc) + '</div>' +
         tipHtml +
         '<button type="button" class="detail-btn" onclick="openDetailByIndex(' + i + ')">Visa detaljer</button>';
       container.appendChild(card);
@@ -349,6 +442,7 @@
   function openDetailByIndex(idx) {
     var p = currentRenderedList[idx];
     if (!p) return;
+    document.getElementById("det_icon").innerHTML = getIconForPart(p);
     document.getElementById("det_cat").innerText = p.cat;
     document.getElementById("det_name").innerText = p.name;
     document.getElementById("det_loc").innerText = "📍 Placering: " + p.loc;
@@ -388,9 +482,10 @@
     }
 
     var catNames = {
+      broms: "Broms",
       engine: "Motor E2876",
       cng: "CNG-Gas",
-      chassis: "Chassi & Axlar",
+      chassis: "Axlar & Luft",
       doors: "Dörrar",
       front: "Front/El"
     };
