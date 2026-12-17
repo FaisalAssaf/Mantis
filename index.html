@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MAN Verkstad" />
-  <title>MAN Lion's City - Verkstadsmanual</title>
+  <title>MAN Lions City - Verkstadsmanual</title>
   <style>
     :root {
       --primary: #E4002B;
@@ -38,7 +38,7 @@
     }
     .bus-roof-row {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1.4fr 1fr;
       gap: 6px;
       width: 92%;
       margin: 0 auto;
@@ -65,15 +65,15 @@
     }
     .bus-body-row {
       display: grid;
-      grid-template-columns: 1fr 1.5fr 1.5fr;
+      grid-template-columns: 1fr 1.6fr 1.4fr;
       gap: 6px;
     }
     .bus-zone-btn {
       border: 2px solid transparent;
       border-radius: 10px;
-      padding: 12px 5px;
+      padding: 12px 4px;
       color: white;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       text-align: center;
       cursor: pointer;
@@ -115,8 +115,6 @@
       background: white; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .chip.active { background: var(--dark); color: white; border-color: var(--dark); }
-    .chip-fault { border-color: var(--primary); color: var(--primary); }
-    .chip-fault.active { background: var(--primary); color: white; }
 
     input[type="text"], textarea, select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
@@ -199,8 +197,8 @@
 <body>
 
   <div class="header">
-    <h1>MAN Lion's City (A44 / New LC)</h1>
-    <p>CNG • Diesel • Kylsystem • Broms • SPN Felkoder</p>
+    <h1>MAN Lions City (A44 / New LC)</h1>
+    <p>CNG E2876/E1856 • Kylsystem • Broms • SPN Felkoder</p>
   </div>
 
   <!-- Interaktiv Buss-ritning -->
@@ -227,7 +225,7 @@
         <button type="button" class="bus-zone-btn z-doors" id="btn-zone-doors" onclick="selectZone('doors', 'Dörrar &amp; Kaross')">
           DÖRRAR, RAMP<br>&amp; KAROSS
         </button>
-        <button type="button" class="bus-zone-btn z-engine" id="btn-zone-engine_all" onclick="selectZone('engine_all', 'Motor &amp; Kylsystem')">
+        <button type="button" class="bus-zone-btn z-engine" id="btn-zone-engine" onclick="selectZone('engine', 'Motor &amp; Kylsystem')">
           MOTOR &amp;<br>KYLSYSTEM
         </button>
       </div>
@@ -250,10 +248,10 @@
   <div class="card">
     <div class="chips">
       <button type="button" class="chip active" id="chip-all" onclick="selectZone('all', 'Alla delar')">Alla (<span id="count_all">0</span>)</button>
-      <button type="button" class="chip chip-fault" id="chip-felkoder" onclick="selectZone('felkoder', 'Felkoder (SPN/FMI)')">⚠️ Felkoder (SPN)</button>
+      <button type="button" class="chip" id="chip-kyl" onclick="selectZone('kyl', 'Kylvätskasystem')">Kylsystem</button>
       <button type="button" class="chip" id="chip-broms" onclick="selectZone('broms', 'Bromssystem')">Broms</button>
-      <button type="button" class="chip" id="chip-kyl" onclick="selectZone('kyl', 'Kylvätskesystem')">Kylsystem</button>
       <button type="button" class="chip" id="chip-engine" onclick="selectZone('engine', 'Motor')">Motor</button>
+      <button type="button" class="chip" id="chip-spn" onclick="selectZone('spn', 'Felkoder SPN')">Felkoder SPN</button>
       <button type="button" class="chip" id="chip-hvac" onclick="selectZone('hvac', 'Värme &amp; AC')">Värme/AC</button>
       <button type="button" class="chip" id="chip-cng" onclick="selectZone('cng', 'Taket (CNG)')">CNG-Gas</button>
       <button type="button" class="chip" id="chip-chassis" onclick="selectZone('chassis', 'Axlar &amp; Luft')">Axlar/Luft</button>
@@ -261,7 +259,7 @@
       <button type="button" class="chip" id="chip-front" onclick="selectZone('front', 'Front/El')">Front/El</button>
     </div>
 
-    <input type="text" id="search_box" placeholder="Sök del eller felkod (t.ex. SPN 102, vattenpump, laddtryckgivare, 40 Nm)..." oninput="renderParts()" />
+    <input type="text" id="search_box" placeholder="Sök del eller felkod (t.ex. kylare, cirkulationspump, SPN, 3098)..." oninput="renderParts()" />
     <button type="button" class="btn btn-dark" onclick="openAddModal()">+ Lägg till egen del / felkod</button>
   </div>
 
@@ -288,15 +286,15 @@
   <div class="modal" id="add_modal">
     <div class="modal-content">
       <h3 style="margin-top:0;">Lägg till ny del / felkod</h3>
-      <label>Delens namn eller SPN-kod:</label>
-      <input type="text" id="new_name" placeholder="t.ex. SPN 3509 Sensor matning" />
+      <label>Namn / Felkod:</label>
+      <input type="text" id="new_name" placeholder="t.ex. SPN 3098 eller Cirkulationspump" />
 
       <label>Kategori:</label>
       <select id="new_zone">
-        <option value="felkoder">Felkoder (SPN / FMI)</option>
-        <option value="kyl">Kylvätskesystem</option>
+        <option value="kyl">Kylvätskasystem</option>
         <option value="broms">Bromssystem</option>
         <option value="engine">Motor (CNG / Diesel)</option>
+        <option value="spn">Felkoder SPN / FMI</option>
         <option value="hvac">Värme &amp; AC</option>
         <option value="cng">Taket (CNG-gassystem)</option>
         <option value="chassis">Axlar, Luft &amp; Drivlina</option>
@@ -305,16 +303,16 @@
       </select>
 
       <label>Placering / System:</label>
-      <input type="text" id="new_loc" placeholder="t.ex. Motorstyrdon EDC / EGC4" />
+      <input type="text" id="new_loc" placeholder="t.ex. Vänster sida motorrum" />
 
       <label>Multimeter / Mätvärden (Valfritt):</label>
-      <input type="text" id="new_multi" placeholder="t.ex. 5 V DC | R = 2.5 kΩ" />
+      <input type="text" id="new_multi" placeholder="t.ex. R = 20 Ω | 24 V DC" />
 
-      <label>Beskrivning &amp; Orsak:</label>
-      <textarea id="new_desc" rows="3" placeholder="Beskriv felet eller funktionen..."></textarea>
+      <label>Beskrivning / Orsak:</label>
+      <textarea id="new_desc" rows="3" placeholder="Vad gör delen eller vad betyder koden..."></textarea>
 
-      <label>Åtgärd / Tips (Valfritt):</label>
-      <input type="text" id="new_tip" placeholder="t.ex. Kontrollera kablage vid kontakt" />
+      <label>Kontroll / Åtgärd (Valfritt):</label>
+      <input type="text" id="new_tip" placeholder="t.ex. Kontrollera säkring och kontakt" />
 
       <button type="button" class="btn btn-primary" onclick="saveCustomPart()">Spara</button>
       <button type="button" class="btn btn-muted" onclick="closeAddModal()">Avbryt</button>
@@ -336,31 +334,28 @@
     door: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="10" width="40" height="44" rx="3" fill="#00838F" stroke="#004D40" stroke-width="2"/><line x1="32" y1="10" x2="32" y2="54" stroke="#FFFFFF" stroke-width="2"/><rect x="17" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/><rect x="37" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/></svg>',
     el: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="30" rx="4" fill="#1E252B"/><rect x="18" y="12" width="8" height="6" fill="#E4002B"/><rect x="38" y="12" width="8" height="6" fill="#0277BD"/><path d="M34 23 L26 34 L32 34 L29 43 L38 32 L32 32 Z" fill="#FFCA28"/></svg>',
     hvac: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="6" fill="#6A1B9A"/><path d="M22 24 Q26 32 22 40 M32 22 Q36 32 32 42 M42 24 Q46 32 42 40" fill="none" stroke="#FF5252" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="20" r="2.5" fill="#40C4FF"/></svg>',
-    cool: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="12" width="40" height="40" rx="6" fill="#0288D1"/><line x1="20" y1="18" x2="20" y2="46" stroke="#B3E5FC" stroke-width="3"/><line x1="28" y1="18" x2="28" y2="46" stroke="#B3E5FC" stroke-width="3"/><line x1="36" y1="18" x2="36" y2="46" stroke="#B3E5FC" stroke-width="3"/><line x1="44" y1="18" x2="44" y2="46" stroke="#B3E5FC" stroke-width="3"/></svg>',
-    fault: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><polygon points="32,10 56,52 8,52" fill="#E4002B"/><rect x="30" y="24" width="4" height="14" fill="#FFF"/><circle cx="32" cy="44" r="2.5" fill="#FFF"/></svg>'
+    kyl: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="14" width="40" height="36" rx="4" fill="#0288D1" stroke="#01579B" stroke-width="2"/><line x1="20" y1="14" x2="20" y2="50" stroke="#B3E5FC" stroke-width="2"/><line x1="28" y1="14" x2="28" y2="50" stroke="#B3E5FC" stroke-width="2"/><line x1="36" y1="14" x2="36" y2="50" stroke="#B3E5FC" stroke-width="2"/><line x1="44" y1="14" x2="44" y2="50" stroke="#B3E5FC" stroke-width="2"/></svg>',
+    spn: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><polygon points="32,10 56,52 8,52" fill="#FFB300" stroke="#E65100" stroke-width="3"/><rect x="30" y="24" width="4" height="14" fill="#1C1C1E"/><circle cx="32" cy="44" r="2.5" fill="#1C1C1E"/></svg>'
   };
 
   var defaultParts = [
-    // ================= FELKODER (MAN SPN / FMI) =================
-    { icon: "fault", zone: "felkoder", cat: "Felkod Motor", name: "SPN 102 – Laddtryckgivare (För högt / lågt laddtryck)", loc: "Motorstyrdon EDC / EGC4 (Insugningsrör)", multi: "Matning = 5.0 V DC | Tomgång = 1.0–1.4 V | Fullast = 3.8–4.5 V", desc: "Felaktig signal från laddtryckgivaren eller läckage i laddluftslang/intercooler.", tip: "Kontrollera kontaktstycke, laddluftslangar och mät 5V referensspänning." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod Motor", name: "SPN 110 – Kylvätsketemperatur (För hög / Givare fel)", loc: "Termostathus / Topplock motor", multi: "NTC-givare: 20°C = ~2.5 kΩ | 80°C = ~300 Ω | 90°C = ~220 Ω", desc: "Motorns kylvätsketemperatur överstiger 95°C eller avbrott/kortslutning i tempgivaren.", tip: "Kontrollera kylvätskenivå, smutsig kylare, termostat och elkontakt till hydrostatfläkten." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod Motor", name: "SPN 100 – Motoroljetryck (För lågt tryck)", loc: "Oljetrycksgivare på oljefiltermodul / motorblock", multi: "Tomgång varm > 1.2 bar | Fullvarv = 3.5–5.0 bar | Matning = 5 V DC", desc: "Lågt oljetryck i motorn (Prioritet 1 Stopp-varning) eller defekt tryckgivare.", tip: "Stanna motorn omedelbart! Kontrollera oljenivå och mät verkligt oljetryck med manometer." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod CNG", name: "SPN 157 / Railtryck Gas – Gastrycksregulator / Injektorer", loc: "CNG-system E2876 / E1856", multi: "Arbetstryck gasrail = 7.0–8.5 bar | Tanktryck = upp till 200 bar", desc: "Avvikande gastryck efter regulatorn eller misständning på en eller flera cylindrar.", tip: "Kontrollera att tankventilerna på taket öppnar (24V) och att gasregulatorn inte är frusen." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod Broms", name: "SPN 789–794 – ABS-givare hjul (Axel 1, 2 eller 3)", loc: "EBS-styrdon / Hjulnav", multi: "R = 900–1800 Ω | AC vid snurr > 0.2 V~ | Jord = OL", desc: "Avbrott, kortslutning eller utebliven varvtalssignal från hjulsensor (789=Vänster fram, 790=Höger fram, 791/792=Drivaxel, 793/794=3:e axel).", tip: "Tryck in ABS-givaren helt mot polhjulet (luftgap) och kontrollera kablage vid styrande axlar." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod Broms", name: "SPN 1045 / EBS – Bromsbeläggslitage / Axelmodulator", loc: "EBS-system / Bromsok", multi: "Slitagegivare: Hel = 0–2 Ω | Sliten = OL | Potentiometer = 0.5–4.5 V", desc: "Varning för slitna bromsbelägg (>80%) eller kommunikationsfel mot EBS-axelmodulator.", tip: "Kontrollera beläggtjocklek (min 3 mm på SN6000/7000) och kablage till slitagegivarna." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod Chassi", name: "SPN 3000 / Undervoltage – Låg systemspänning (< 22 V)", loc: "ZBR2 / Klimatpanel Bader E4C / Generatorer", multi: "Normal = 24.0–28.5 V | Underspänningslarm < 22.0 V (30 sek)", desc: "Systemspänningen har sjunkit under 22 V, vilket stänger av AC, värme och komfortfunktioner.", tip: "Kontrollera batterier, batterifrånskiljare, generatorremmar och laddning (27.5–28.5 V)." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod AC", name: "E30 / E31 / E32 / E33 (SPN 3098–3101) – AC Kompressor tryckfel", loc: "Bader E4C Klimatsystem (Node U4 / U5)", multi: "Feedback HP/LP = 24 V DC signal till U4/U5 X18.14 & X18.16", desc: "E30/E32 = Lågtrycksfel i köldmediekretsen (lite gas/läckage); E31/E33 = Högtrycksfel (smutsig kondensor eller trasig kondensorfläkt).", tip: "Rengör kondensorn på taket och kontrollera säkringar/PWM-signal till kondensorfläktarna." },
-    { icon: "fault", zone: "felkoder", cat: "Felkod Värme", name: "Blinkkod 10 / 12 – Valeo Värmare Överhettning & Värmelås", loc: "Valeo / Spheros Thermo Plus", multi: "Överhettning > 135 °C | Spänningsområde = 20.5–30.0 V", desc: "Kod 10 = Överhettningsskydd har löst ut (dåligt vattenflöde/luft i systemet); Kod 12 = Värmaren låst efter upprepade fel.", tip: "Kontrollera cirkulationspumpen och avlufta vattensystemet. Lås upp Kod 12 genom att ta ur säkringen i > 10 sek." },
+    // ================= KYLVÄTSKASYSTEM & TURBO =================
+    { icon: "kyl", zone: "kyl", cat: "Kylsystem", name: "Kylare & Laddluftkylare (Intercooler)", loc: "Vänster sida i motorrummet bak", multi: "Driftstemp = 80–95 °C | Varning > 95 °C | Öppningstemp termostat = 83–87 °C", desc: "Kyler motorns kylvätska och laddluften från turbon. Gasmotorer (CNG) har högre värmeavgivning än diesel.", tip: "Blås rent kylcellerna inifrån och ut regelbundet; smuts mellan kylare och intercooler orsakar överhettning." },
+    { icon: "kyl", zone: "kyl", cat: "Kylsystem", name: "Expansionskärl & Nivågivare kylvätska", loc: "Övre delen av motorrummet bak", multi: "Systemtryck (lock) = 0.7–1.0 bar | Nivågivare: OK = sluten (0 Ω) / Låg = OL", desc: "Tar upp volymförändringar i kylvätskan och håller övertryck i systemet så vattnet inte kokar.", tip: "Om nivågivaren larmar trots fullt kärl: kontrollera flottören inuti kärlet och mät givaren. Blockerar även tillsatsvärmaren!" },
+    { icon: "kyl", zone: "kyl", cat: "Kylsystem", name: "Vattenpump (Kylvätskepump)", loc: "Framkant av motorn (remdriven eller reglerad på D1556)", multi: "Flöde = beroende av varvtal | Reglerad pump (D1556) = PWM-styrd", desc: "Cirkulerar kylvätskan genom motorblock, topplock, gasregulator och kylare.", tip: "Kontrollera skvallerhålet undertill för läckage och känn efter glapp i remskivan." },
+    { icon: "engine", zone: "kyl", cat: "Kylsystem", name: "Hydraulpump & Proportionalventil (Kylfläkt)", loc: "Pumpen sitter på motorns kraftuttag (PTO 1); ventilen på fläktmotorn", multi: "Proportionalventil R = 18–28 Ω | Nödkörning: dra ur kontakt = 100% fläktvarv", desc: "Hydrostatisk drift av kylfläkten styrd av motorstyrdonet efter kylvätske- och laddlufttemperatur.", tip: "Vid överhettning: koppla bort elkontakten på proportionalventilen så går fläkten på maxvarv direkt!" },
+    { icon: "valve", zone: "kyl", cat: "Kylsystem", name: "Värmeventiler (Motorvattenventiler V1/V2/V3)", loc: "Frontbox (V1), Golvvärme (V2) och Takvärme (V3)", multi: "Matning = 24 V DC | Återföringspotentiometer = 5 V matning / 0.5–4.5 V", desc: "Elektriskt styrda motorvattenventiler som reglerar varmvattenflödet till kupéns värmeelement.", tip: "Kalibreras via klimatpanelen Program -11-. Kärvande ventil ger felkod E35–E39." },
+    { icon: "kyl", zone: "kyl", cat: "Kylsystem", name: "Cirkulationspump (El-vattenpump värmekrets)", loc: "Vid tillsatsvärmaren (Valeo) / Värmekretsen", multi: "Matning = 24 V DC | Ström = ca 2–4 A | Flöde Valeo = min 1900–2400 l/h", desc: "Pumpar runt varmvattnet i värmesystemet när motorn går på tomgång eller när tillsatsvärmaren körs.", tip: "Om värmaren överhettar (Blinkkod 10) efter några minuter: känn om cirkulationspumpen snurrar!" },
+    { icon: "valve", zone: "kyl", cat: "Kylsystem", name: "Strypventil / Backventil & Avluftning", loc: "Värmeslinga / Returledning till expansionskärl", multi: "Mekanisk flödesbegränsare (Avluftning: Bader Program -12-)", desc: "Reglerar mottryck och flödesfördelning mellan motor och bussens värmesystem samt förhindrar luftfickor.", tip: "Efter kylvätskebyte: kör Bader Program -12- (Filling mode) för att öppna alla ventiler och köra pumpen." },
+    { icon: "sensor", zone: "kyl", cat: "Turbo & Luft", name: "Laddtrycksgivare & Laddlufttemperaturgivare", loc: "På insugningsröret efter laddluftkylaren", multi: "Matning = 5 V DC | Signal tomgång = ca 1.0–1.2 V | Full last = 3.5–4.2 V", desc: "Mäter turbotrycket och lufttemperaturen in i motorn för beräkning av bränsle-/gasmängd.", tip: "Olja/sot på givaren ger slö motor och felkod på laddtryck (SPN 102)." },
 
-    // ================= KYLVÄTSKESYSTEM (Kylsystem) =================
-    { icon: "cool", zone: "kyl", cat: "Kylsystem", name: "Kylare & Laddluftkylare (Kylpaket)", loc: "Vänster sida i motorrummet bak (eller bak i motortorn)", multi: "Driftstemp = 85–95 °C | Varning > 95 °C | Systemtryck = ca 0.7–1.0 bar", desc: "Kyler motorns kylvätska och den komprimerade laddluften (Intercooler). Gasmotorer (CNG) alstrar mer värme än diesel.", tip: "Blås rent kylcellerna inifrån och ut med tryckluft regelbundet – igensatt kylare är vanligaste orsaken till överhettning." },
-    { icon: "tank", zone: "kyl", cat: "Kylsystem", name: "Expansionskärl & Kylvätskenivågivare", loc: "Överst i motorrummet bak", multi: "Nivågivare OK = sluten krets (0 Ω) till ZBR2 | Låg nivå = OL (blockerar tillsatsvärmare)", desc: "Tar upp volymökningen vid varm kylvätska och håller övertryck i systemet så vattnet inte kokar.", tip: "Om kylvätskenivån är för låg blockerar ZBR2 automatiskt dieselvärmaren (Valeo) och LED i knapp T3 blinkar var 4:e sek." },
-    { icon: "engine", zone: "kyl", cat: "Kylsystem", name: "Vattenpump (Kylvätskepump – Mekanisk / Reglerad)", loc: "Framkant av motorn (remdriven via multirem)", multi: "Reglerad pump (D1556/E1856): PWM-styrning 24 V DC", desc: "Cirkulerar kylvätskan genom motorblock, topplock, gasregulator och kylare. På nyare D1556/E1856 är pumpen elektroniskt reglerad.", tip: "Kontrollera skvallerhålet under pumpen efter kylvätskeläckage samt multiremmens spänning." },
-    { icon: "cylinder", zone: "kyl", cat: "Kylsystem", name: "Hydraulpump & Proportionalventil (Kylfläkt)", loc: "Motorns kraftuttag (PTO) & på fläktmotorn vid kylaren", multi: "Proportionalventil R = 18–28 Ω | Matning = 24 V DC (PWM)", desc: "Driver kylfläkten hydrauliskt med variabel hastighet styrd av motorstyrdonet efter vattentemperatur.", tip: "Nödkörning: Dra ur elkontakten på proportionalventilen vid kylfläkten – då går fläkten på 100% maxvarv!" },
-    { icon: "valve", zone: "kyl", cat: "Kylsystem", name: "Värmeventil (Motorvattenventil – Golv / Tak / Frontbox)", loc: "Vid frontboxen samt i chassi/tak för passagerarvärme", multi: "Matning = 24 V DC | Återkoppling (Potentiometer) = 0.5–4.5 V", desc: "Motordrivna vattenventiler styr flödet av varmt motorvatten till frontbox, golvkonvektorer och takvärme.", tip: "Om ventilen kärvar (t.ex. Bader felkod E35–E39): kör kalibrering Program -11- på klimatpanelen." },
-    { icon: "cylinder", zone: "kyl", cat: "Kylsystem", name: "Cirkulationspump (Elektrisk vattenpump)", loc: "Vid tillsatsvärmaren (Valeo) / Värmekretsen", multi: "Matning = 24 V DC | Ström = ca 3–6 A | Motstånd = ca 3–6 Ω", desc: "Elektrisk 24V-pump som cirkulerar varmvatten genom värmeelementen och kyler ner Valeo-värmaren (120 sek efterlopp).", tip: "Om cirkulationspumpen stannar överhettar Valeo-värmaren direkt (Blinkkod 9 eller 10)." },
-    { icon: "valve", zone: "kyl", cat: "Kylsystem", name: "Termostat & Strypventil (Flödesreglering)", loc: "Termostathus på motorn & i värmekretsens rör", multi: "Öppningstemperatur termostat = 83–87 °C (Mekanisk)", desc: "Termostaten håller motorn på arbetstemperatur (ca 85°C); strypventiler balanserar vattenflödet mellan motor och bussens värmekrets.", tip: "Om motorn aldrig blir varm vintertid har termostaten fastnat i öppet läge." },
-    { icon: "sensor", zone: "kyl", cat: "Kylsystem", name: "Laddtryckgivare & Laddlufttemperaturgivare", loc: "På insugningsröret efter laddluftkylaren (Intercooler)", multi: "4-polig givare: Pin 1=Jord, Pin 2=Temp (NTC ~2.5 kΩ vid 20°C), Pin 3=5V, Pin 4=Signal (1.0–4.5 V)", desc: "Kombinerad givare som mäter både övertrycket (bar) och lufttemperaturen (°C) efter intercoolern.", tip: "Oljebeläggning på givaren ger slö motor och felkod SPN 102 – rengör försiktigt med elektronikrengöring." },
+    // ================= FELKODER SPN / FMI =================
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 102 / 1127 - Laddtrycksgivare / Turbotryck", loc: "Motorstyrdon (EDC / ME7 / EGC4)", multi: "Givare matning = 5 V DC | Signal = 0.5–4.5 V", desc: "Laddtrycket är för högt, för lågt eller orimligt jämfört med atmosfärstrycket.", tip: "Kontrollera laddluftslangar för sprickor, rengör laddtrycksgivaren och kolla wastegate/spjäll." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 110 / 111 - Kylvätsketemperatur & Kylvätskenivå", loc: "Motor & Expansionskärl (ZBR2)", multi: "Tempgivare NTC: 20°C = ca 2.5 kΩ | 80°C = ca 300 Ω", desc: "SPN 110 = Hög motortemperatur eller givarfel. SPN 111 = Låg kylvätskenivå i expansionskärlet.", tip: "Kontrollera kylvätskenivå, kylfläktens proportionalventil och mät givarens resistans." },
+    { icon: "spn", zone: "spn", cat: "Felkod CNG", name: "SPN 157 / 3361 - Gastryck (Railtryck) & Gasinjektorer", loc: "Gassystem E2876 / E1856 CNG", multi: "Railtryck = 8 bar | Gasinjektor R = 1.5–3.0 Ω", desc: "För lågt gastryck i railen eller elektriskt fel/misständning på en eller flera gasinjektorer.", tip: "Kontrollera att tankventilerna på taket öppnar (24V), kolla CNG-filter och att gasregulatorn inte fryser." },
+    { icon: "spn", zone: "spn", cat: "Felkod Broms", name: "SPN 789–794 - ABS-givare Hjul 1–6 (EBS)", loc: "EBS-styrdon & Hjulnav", multi: "Givare R = 900–1800 Ω | AC vid snurr > 0.2 V~", desc: "Avbrott, kortslutning eller felaktigt luftgap på hjulvarvtalsgivare på fram-, driv- eller löpaxel.", tip: "Mät resistansen i kontaktstycket, tryck in givaren mot polhjulet och kontrollera kablaget vid styrande axlar." },
+    { icon: "spn", zone: "spn", cat: "Felkod Broms", name: "SPN 1045–1050 - Bromsbeläggsslitage (EBS)", loc: "Bromsok Axel 1, 2 och 3", multi: "Hel slitagegivare = 0–2 Ω | Sliten/Avbrott = OL", desc: "Varning för slitna bromsbelägg (>80%) eller kabelbrott i slitagegivarens krets.", tip: "Mät slitagegivaren med multimeter. Om beläggen är tjocka är det oftast kabelbrott vid oket." },
+    { icon: "spn", zone: "spn", cat: "Felkod AC", name: "SPN 3098–3101 - AC-kompressor Hög-/Lågtryck (Bader E30–E33)", loc: "Klimatanläggning (Bader E4C)", multi: "HP/LP-brytare: OK = sluten (24 V återföring) | Larm = öppen krets", desc: "E30/E32 = Lågtrycksfel (för lite köldmedium). E31/E33 = Högtrycksfel (kondensorfläktar står still eller smutsig kondensor).", tip: "Kontrollera kondensorfläktarna på taket vid högtrycksfel (E31/E33) och köldmediemängd vid lågtryck (E30/E32)." },
 
     // ================= BROMS =================
     { icon: "disc", zone: "broms", cat: "Broms", name: "Bromsok (Knorr SN5000/6000/7000 & Wabco NG22MAX)", loc: "Vid samtliga 6 hjul (Axel 1, 2 och 3)", multi: "Spel (Clearance) = 0.7–1.2 mm | Wabco hållarbult = 40 Nm", desc: "Pressar bromsbeläggen mot bromsskivan. Justera aldrig justeraren utan 10 mm adapter och vrid alltid tillbaka 3 klick.", tip: "Använd bladmått (1.2 mm) mellan yttre belägg och ok vid inställning. Smörj styrbultar med 09.15011-0036." },
@@ -382,11 +377,9 @@
     { icon: "el", zone: "engine", cat: "EfficientHybrid", name: "MAN EfficientHybrid (48V CSA & UltraCap)", loc: "CSA mellan motor och växellåda; UltraCap-moduler på taket", multi: "UltraCap = 48 V DC | CSA-motor = 48 V AC | DC/DC-omvandlare = 48V -> 24V", desc: "Vevaxelstartgenerator (CSA) återvinner bromsenergi till takets UltraCap och sköter tyst start/stopp vid hållplatser.", tip: "Bryt alltid högvolts-/48V-systemet enligt säkerhetsrutin innan arbete vid svänghjulskåpan." },
 
     // ================= VÄRME & AC =================
-    { icon: "hvac", zone: "hvac", cat: "Värme Valeo", name: "Valeo / Spheros Thermo Plus (230/300/350) - Översikt", loc: "Värmarutrymme vänster sida / Motorrum", multi: "Spänning = 24 V (20.5–30 V) | Bränsletryck = 10 bar | Effekt = 23/30/35 kW", desc: "Dieseldriven vattenvärmare som värmer motor och kupé. Startar vid < 72°C och stänger av vid 82°C (efterlopp 120 sek).", tip: "Munstycksförvärmaren (80W) aktiveras automatiskt under 5°C och stängs av vid 8°C." },
-    { icon: "el", zone: "hvac", cat: "Värme Valeo", name: "Valeo Blinkkoder (1–15) & Upplåsning av Värmelås", loc: "Visas på kopplingsur / diagnosuttag G på styrenheten", multi: "Underspänning < 20.5 V (>20s) | Överspänning > 30 V (>6s) | Överhettning > 135°C", desc: "Blinkkoder: 1=Ingen start, 2=Flamfel, 3=Spänning, 6=Tempgivare/Överhettning, 7=Magnetventil, 8=Fläktmotor, 9=Vattenpump, 10=Överhettning >135°C, 11=Tändspole, 12=Värmelås.", tip: "Låsa upp Värmelås (Kod 12): Dra INTE ur kontakt C! Ta ur säkringen i > 10 sek, sätt tillbaka, stäng av värmaren och slå på igen." },
-    { icon: "sensor", zone: "hvac", cat: "Värme Valeo", name: "Valeo Komponenter (Temperaturgivare, Flamvakt & Magnetventil)", loc: "Inuti brännarhuvud och på värmeväxlaren", multi: "Överhettningsskydd bryter > 135°C (självåterställande) | Max vattentemp = 82°C", desc: "Temperaturgivaren (pos 3) har inbyggt överhettningsskydd. Vid komponenttest krävs testplugg 11117924A istället för givaren.", tip: "Om värmaren ryker länge efter avstängning: magnetventilen på bränslepumpen läcker och måste bytas." },
-    { icon: "hvac", zone: "hvac", cat: "AC Bader E4C", name: "Bader E4C Klimatpanel - Testläge & Kalibrering", loc: "Förarplatsen (MAN 34.25814-7001)", multi: "Underspänning < 22 V (Display: U) | Kalibrering kräver > 23.5 V", desc: "Testläge (tändning på): Tryck T1+T5 samtidigt ('CodE'). Slå kod Service: T1, T2, T2. Välj program med T4/T5, starta med T3.", tip: "Program -11-: Kalibrerar alla spjäll och vattenventiler (CAL1/CAL2/CAL3). Program -12-: Avluftning/fyllning av vattenkrets." },
-    { icon: "el", zone: "hvac", cat: "AC Bader E4C", name: "Bader E4C Felkoder (Program -31-) & PWM-fläktar", loc: "Diagnosminne i klimatpanelen (raderas endast med MAN-cats)", multi: "PWM Fläktstyrning (Vcc=24V): 0% = 0.3V | 50% = 11.6V | 99% = 22.2V", desc: "Vanliga felkoder: E1=Underspänning, E5/6=Innegivare, E21/22=Utblåsgivare frontbox, E30/32=Lågtryck AC-kompressor, E31/33=Högtryck AC, E35–39=Vattenventiler.", tip: "Prick på displayen vid utgångstest (-07-) betyder elfel/avbrott på just den ventilen eller reläet." },
+    { icon: "hvac", zone: "hvac", cat: "Värme Valeo", name: "Valeo / Spheros Thermo Plus (230/300/350) - Översikt", loc: "Värmarutrymme vänster sida / Motorrum", multi: "Spänning = 24 V (20.5–30 V) | Bränsletryck = 10 bar | Effekt = 23/30/35 kW", desc: "Dieseldriven vattenvärmare. Startar vid < 72°C och stänger av vid 82°C (efterlopp 120 sek).", tip: "Munstycksförvärmaren (80W) aktiveras automatiskt under 5°C och stängs av vid 8°C." },
+    { icon: "el", zone: "hvac", cat: "Värme Valeo", name: "Valeo Blinkkoder (1–15) & Upplåsning av Värmelås", loc: "Visas på kopplingsur / diagnosuttag G på styrenheten", multi: "Underspänning < 20.5 V (>20s) | Överspänning > 30 V (>6s) | Överhettning > 135°C", desc: "Blinkkoder: 1=Ingen start, 2=Flamfel, 3=Spänning, 6=Tempgivare, 7=Magnetventil, 8=Fläktmotor, 9=Vattenpump, 10=Överhettning >135°C, 11=Tändspole, 12=Värmelås.", tip: "Låsa upp Värmelås (Kod 12): Dra INTE ur kontakt C! Ta ur säkringen i > 10 sek, sätt tillbaka, stäng av värmaren och slå på igen." },
+    { icon: "hvac", zone: "hvac", cat: "AC Bader E4C", name: "Bader E4C Klimatpanel - Testläge & Kalibrering", loc: "Förarplatsen (MAN 34.25814-7001)", multi: "Underspänning < 22 V (Display: U) | Kalibrering kräver > 23.5 V", desc: "Testläge (tändning på): Tryck T1+T5 samtidigt ('CodE'). Slå kod Service: T1, T2, T2. Välj program med T4/T5, starta med T3.", tip: "Program -11-: Kalibrerar alla spjäll och vattenventiler. Program -12-: Avluftning/fyllning av vattenkrets." },
 
     // ================= CNG TAKET =================
     { icon: "tank", zone: "cng", cat: "CNG-Gas", name: "CNG-Gastankar & Tankventiler (ECE-R110)", loc: "Taket under takkåpan (4 eller 5 tankar, 1260–1875 liter)", multi: "Max arbetstryck = 200 bar | Magnetventil R = 15–30 Ω | Matning = 24 V DC", desc: "Komposit- eller ståltankar med elektriska magnetventiler och termiska PRD-säkerhetsventiler (löser ut vid ca 110°C).", tip: "Påfyllning sker via NGV1/NGV2 på höger sida (1200 L tar ca 5–6 min med NGV2). Kontrollera högtrycksfilter." },
@@ -398,7 +391,7 @@
     { icon: "axle", zone: "chassis", cat: "Drivlina", name: "Automatväxellåda (ZF EcoLife / Voith) & Retarder", loc: "Mellan motor och drivaxeln (2:a axeln)", multi: "Matning = 24 V DC | Varvtalsgivare R = 800–1500 Ω", desc: "Automatväxellåda med integrerad retarder i EBS-bromssystemet.", tip: "Stäng av retarder/BrakeMatic vid halt vinterväglag för att undvika sladd på drivaxeln." },
 
     // ================= DÖRRAR & KAROSS =================
-    { icon: "door", zone: "doors", cat: "Dörrar", name: "Dörrsystem (OSD-p / ISD-p / SSD-e) & Nödkranar", loc: "Ovanför dörrbladen i takboxen", multi: "Dörrventiler R = 20–40 Ω | Matning = 24 V DC | Lufttryck = 6–8 bar", desc: "Pneumatiska eller elektrohydrauliska dörrar. Vid öppning aktiveras hållplatsbroms (HSB) under 3 km/h.", tip: "Om en dörrkran (Nothahn) vridits: återställ kranen, slå av/på tändningen och tryck på dörrknappen för att återställa." },
+    { icon: "door", zone: "doors", cat: "Dörrar", name: "Dörrsystem (OSD-p / ISD-p / SSD-e) & Nödkranar", loc: "Ovanför dörr 1, 2 och 3 i takboxen", multi: "Dörrventiler R = 20–40 Ω | Matning = 24 V DC | Lufttryck = 6–8 bar", desc: "Pneumatiska eller elektrohydrauliska dörrar. Vid öppning aktiveras hållplatsbroms (HSB) under 3 km/h.", tip: "Om en dörrkran (Nothahn) vridits: återställ kranen, slå av/på tändningen och tryck på dörrknappen för att återställa." },
     { icon: "sensor", zone: "doors", cat: "Dörrar", name: "Klämskydd (Reversering) & Rullstolsramp", loc: "Dörrkanter och vid mittdörren (Dörr 2)", multi: "Rampbrytare infälld = 0 Ω (sluten) | Utfälld = OL", desc: "Öppnar dörren automatiskt vid motstånd. Rampen har säkerhetsbrytare som blockerar körning när den är utfälld.", tip: "Bussen kan inte köra om rampens mikrobrytare är defekt eller om dörrens gummilist är klämd." },
 
     // ================= FRONT & FÖRARPLATS =================
@@ -419,11 +412,11 @@
   function getIconForPart(p) {
     if (p.icon && svgIcons[p.icon]) return svgIcons[p.icon];
     var zoneFallback = {
-      felkoder: svgIcons.fault,
-      kyl: svgIcons.cool,
+      kyl: svgIcons.kyl,
       broms: svgIcons.disc,
       cng: svgIcons.tank,
       engine: svgIcons.engine,
+      spn: svgIcons.spn,
       hvac: svgIcons.hvac,
       chassis: svgIcons.axle,
       doors: svgIcons.door,
@@ -441,4 +434,96 @@
       chips[i].classList.remove("active");
     }
     var activeChip = document.getElementById("chip-" + zone);
-    if (activeChip) activeChip
+    if (activeChip) activeChip.classList.add("active");
+
+    var busBtns = document.querySelectorAll(".bus-roof-btn, .bus-ac-btn, .bus-zone-btn, .bus-chassis-btn");
+    for (var j = 0; j < busBtns.length; j++) {
+      busBtns[j].classList.remove("active-zone");
+    }
+    if (zone === "chassis_all" || zone === "chassis" || zone === "broms") {
+      var chEl = document.getElementById("btn-zone-chassis_all");
+      if (chEl) chEl.classList.add("active-zone");
+    } else if (zone === "kyl") {
+      var engEl = document.getElementById("btn-zone-engine");
+      if (engEl) engEl.classList.add("active-zone");
+    } else if (zone !== "all") {
+      var bEl = document.getElementById("btn-zone-" + zone);
+      if (bEl) bEl.classList.add("active-zone");
+    }
+
+    renderParts();
+  }
+
+  function renderParts() {
+    var allParts = customParts.concat(defaultParts);
+    document.getElementById("count_all").innerText = allParts.length;
+
+    var q = document.getElementById("search_box").value.toLowerCase().trim();
+    var container = document.getElementById("parts_list");
+    container.innerHTML = "";
+
+    currentRenderedList = allParts.filter(function(p) {
+      var matchZone = false;
+      if (activeZone === "all") {
+        matchZone = true;
+      } else if (activeZone === "chassis_all") {
+        matchZone = (p.zone === "chassis" || p.zone === "broms");
+      } else if (activeZone === "engine") {
+        matchZone = (p.zone === "engine" || p.zone === "kyl");
+      } else {
+        matchZone = (p.zone === activeZone);
+      }
+
+      var matchQuery = !q ||
+        p.name.toLowerCase().indexOf(q) !== -1 ||
+        p.loc.toLowerCase().indexOf(q) !== -1 ||
+        p.desc.toLowerCase().indexOf(q) !== -1 ||
+        (p.multi && p.multi.toLowerCase().indexOf(q) !== -1) ||
+        (p.tip && p.tip.toLowerCase().indexOf(q) !== -1);
+      return matchZone && matchQuery;
+    });
+
+    if (currentRenderedList.length === 0) {
+      container.innerHTML = '<div style="text-align:center;color:#8E8E93;padding:25px;">Inga delar hittades för denna sökning.</div>';
+      return;
+    }
+
+    for (var i = 0; i < currentRenderedList.length; i++) {
+      var p = currentRenderedList[i];
+      var card = document.createElement("div");
+      card.className = "part-card";
+      var iconSvg = getIconForPart(p);
+      var tipHtml = p.tip ? '<div class="part-tip">🔧 <b>Tips:</b> ' + escapeHtml(p.tip) + '</div>' : '';
+      
+      card.innerHTML =
+        '<div class="part-main">' +
+          '<div class="part-icon-box">' + iconSvg + '</div>' +
+          '<div class="part-content">' +
+            '<div class="part-top">' +
+              '<div class="part-name">' + escapeHtml(p.name) + '</div>' +
+              '<span class="part-cat">' + escapeHtml(p.cat) + '</span>' +
+            '</div>' +
+            '<div class="part-loc">📍 ' + escapeHtml(p.loc) + '</div>' +
+            '<div class="part-desc">' + escapeHtml(p.desc) + '</div>' +
+          '</div>' +
+        '</div>' +
+        tipHtml +
+        '<button type="button" class="detail-btn" onclick="openDetailByIndex(' + i + ')">Visa detaljer</button>';
+      container.appendChild(card);
+    }
+  }
+
+  function openDetailByIndex(idx) {
+    var p = currentRenderedList[idx];
+    if (!p) return;
+    document.getElementById("det_icon").innerHTML = getIconForPart(p);
+    document.getElementById("det_cat").innerText = p.cat;
+    document.getElementById("det_name").innerText = p.name;
+    document.getElementById("det_loc").innerText = "📍 Placering: " + p.loc;
+    
+    var multiEl = document.getElementById("det_multi");
+    if (p.multi) {
+      multiEl.style.display = "block";
+      multiEl.innerText = "⚡ Mätvärden:\n" + p.multi;
+    } else {
+      multiEl.style.
