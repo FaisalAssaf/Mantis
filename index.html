@@ -6,54 +6,49 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MAN A44 CNG" />
-  <title>MAN A44 CNG (15M) - Delar & System</title>
+  <title>MAN A44 CNG (15M) - Delar</title>
   <style>
     :root {
-      --primary: #E4002B; /* MAN Röd */
-      --dark: #1E252B;    /* MAN Mörkgrå */
+      --primary: #E4002B;
+      --dark: #1E252B;
       --blue: #007AFF;
       --bg: #F2F2F7;
       --card: #FFFFFF;
       --text: #1C1C1E;
-      --muted: #6E6E73;
       --border: #D1D1D6;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); padding-bottom: 60px; }
     .header { background: var(--dark); color: white; padding: 14px; border-radius: 14px; text-align: center; margin-bottom: 12px; border-bottom: 4px solid var(--primary); }
-    .header h1 { margin: 0; font-size: 19px; letter-spacing: 0.5px; }
+    .header h1 { margin: 0; font-size: 19px; }
     .header p { margin: 4px 0 0; font-size: 12px; color: #A1A1A6; }
     
     .card { background: var(--card); border-radius: 14px; padding: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .card-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     
-    /* Interaktiv SVG Buss */
-    .bus-container { width: 100%; overflow-x: auto; text-align: center; background: #FAFAFC; border-radius: 10px; padding: 8px 4px; border: 1px solid #E5E5EA; }
-    svg { width: 100%; max-width: 600px; height: auto; touch-action: manipulation; }
-    .hotspot { cursor: pointer; transition: opacity 0.2s; }
-    .hotspot:hover, .hotspot.active { opacity: 0.85; stroke: var(--primary); stroke-width: 2.5; }
+    .bus-container { width: 100%; text-align: center; background: #FAFAFC; border-radius: 10px; padding: 8px 4px; border: 1px solid #E5E5EA; }
+    svg { width: 100%; max-width: 600px; height: auto; display: block; margin: 0 auto; }
+    .hotspot { cursor: pointer; }
+    .hotspot.active rect { stroke: #000000; stroke-width: 3; }
     .zone-label { font-size: 10px; font-weight: bold; fill: #FFFFFF; pointer-events: none; text-anchor: middle; }
 
-    /* Filter-knappar */
     .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
     .chip {
-      flex: 0 0 auto; padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border);
+      flex: 0 0 auto; padding: 8px 13px; border-radius: 20px; border: 1px solid var(--border);
       background: white; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .chip.active { background: var(--dark); color: white; border-color: var(--dark); }
 
-    /* Sökfält */
     input[type="text"], textarea, select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
       font-size: 15px; background: #FAFAFC; color: var(--text); margin-bottom: 8px;
     }
 
-    /* Lista med delar */
     .part-card {
       border: 1px solid #E5E5EA; border-radius: 12px; padding: 12px; margin-bottom: 10px;
-      background: #FFFFFF; cursor: pointer; transition: transform 0.1s;
+      background: #FFFFFF; cursor: pointer;
     }
-    .part-card:active { transform: scale(0.99); }
+    .part-card:active { background: #F9F9FB; }
     .part-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .part-name { font-size: 16px; font-weight: 700; color: var(--dark); }
     .part-cat { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #F2F2F7; color: var(--primary); white-space: nowrap; }
@@ -61,23 +56,26 @@
     .part-desc { font-size: 13px; color: #3A3A3C; margin-top: 5px; line-height: 1.4; }
     .part-tip { font-size: 12px; color: #8E44AD; background: #F8F0FC; padding: 6px 8px; border-radius: 6px; margin-top: 6px; }
 
-    /* Modal för detaljer / lägga till */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 999; justify-content: center; align-items: center; padding: 15px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 999; justify-content: center; align-items: center; padding: 15px; }
     .modal-content { background: white; border-radius: 16px; padding: 18px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; }
     .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; color: white; cursor: pointer; margin-top: 6px; }
     .btn-primary { background: var(--primary); }
     .btn-dark { background: var(--dark); }
     .btn-muted { background: #8E8E93; }
+    .top-btn {
+      position: fixed; bottom: 16px; right: 16px; background: var(--dark); color: white;
+      border: none; border-radius: 50%; width: 44px; height: 44px; font-size: 18px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25); cursor: pointer; z-index: 500;
+    }
   </style>
 </head>
 <body>
 
-  <div class="header">
-    <h1>MAN Lion's City A44 (15M)</h1>
+  <div class="header" id="top_header">
+    <h1>MAN Lions City A44 (15M)</h1>
     <p>NL 313 CNG • Motor E2876 • 3-Axlar (RAS)</p>
   </div>
 
-  <!-- Interaktiv Buss-ritning -->
   <div class="card">
     <div class="card-title">
       <span>TRYCK PÅ EN DEL AV BUSSEN:</span>
@@ -85,43 +83,36 @@
     </div>
     <div class="bus-container">
       <svg viewBox="0 0 540 165">
-        <!-- Tak / CNG-tankar -->
         <g class="hotspot" id="zone-cng" onclick="selectZone('cng', 'Taket (CNG-gas)')">
           <rect x="75" y="10" width="330" height="22" rx="6" fill="#2E7D32" />
-          <text x="240" y="24" class="zone-label">TAK: CNG-GASTANKAR & PRD-VENTILER</text>
+          <text x="240" y="24" class="zone-label">TAK: CNG-GASTANKAR &amp; PRD-VENTILER</text>
         </g>
 
-        <!-- Kaross stomme -->
         <rect x="25" y="34" width="490" height="92" rx="12" fill="#37474F" />
 
-        <!-- Front & Förarplats -->
         <g class="hotspot" id="zone-front" onclick="selectZone('front', 'Front & Förarplats')">
           <rect x="28" y="38" width="75" height="84" rx="8" fill="#0277BD" />
           <text x="65" y="75" class="zone-label">FRONT</text>
           <text x="65" y="88" class="zone-label">FÖRARE</text>
         </g>
 
-        <!-- Dörrar & Kaross -->
         <g class="hotspot" id="zone-doors" onclick="selectZone('doors', 'Dörrar & Kaross')">
           <rect x="108" y="38" width="215" height="60" rx="6" fill="#00838F" />
           <text x="215" y="65" class="zone-label">DÖRRAR, RAMP</text>
-          <text x="215" y="78" class="zone-label">& PASSAGERARUTRYMME</text>
+          <text x="215" y="78" class="zone-label">&amp; PASSAGERARUTRYMME</text>
         </g>
 
-        <!-- Chassi, Luft & 3 Axlar -->
         <g class="hotspot" id="zone-chassis" onclick="selectZone('chassis', 'Chassi, Luft & 3 Axlar')">
           <rect x="108" y="101" width="305" height="22" rx="4" fill="#EF6C00" />
-          <text x="260" y="115" class="zone-label">CHASSI: EBS-BROMSAR, LUFTTORK & 3-AXEL STYRNING (RAS)</text>
+          <text x="260" y="115" class="zone-label">CHASSI: EBS-BROMSAR, LUFTTORK &amp; 3-AXEL (RAS)</text>
         </g>
 
-        <!-- Motorrum Bak (E2876) -->
         <g class="hotspot" id="zone-engine" onclick="selectZone('engine', 'Motorrum Bak (E2876)')">
           <rect x="418" y="38" width="93" height="84" rx="8" fill="#C62828" />
           <text x="464" y="75" class="zone-label">MOTOR</text>
           <text x="464" y="88" class="zone-label">E2876 CNG</text>
         </g>
 
-        <!-- Hjul (3 axlar: fram, drivaxel, styrande bakaxel) -->
         <circle cx="80" cy="132" r="20" fill="#111" stroke="#999" stroke-width="3" />
         <circle cx="80" cy="132" r="8" fill="#777" />
 
@@ -134,23 +125,35 @@
     </div>
   </div>
 
-  <!-- Filter & Sök -->
   <div class="card">
     <div class="chips" id="category_chips">
-      <div class="chip active" onclick="selectZone('all', 'Alla delar')">Alla (<span id="count_all">0</span>)</div>
-      <div class="chip" onclick="selectZone('cng', 'Taket (CNG)')">CNG-Gas</div>
-      <div class="chip" onclick="selectZone('engine', 'Motor E2876')">Motor</div>
-      <div class="chip" onclick="selectZone('chassis', 'Chassi & Axlar')">Axlar/Broms</div>
-      <div class="chip" onclick="selectZone('doors', 'Dörrar')">Dörrar</div>
-      <div class="chip" onclick="selectZone('front', 'Front/El')">Front/El</div>
+      <button type="button" class="chip active" id="chip-all" onclick="selectZone('all', 'Alla delar')">Alla (<span id="count_all">0</span>)</button>
+      <button type="button" class="chip" id="chip-cng" onclick="selectZone('cng', 'Taket (CNG)')">CNG-Gas</button>
+      <button type="button" class="chip" id="chip-engine" onclick="selectZone('engine', 'Motor E2876')">Motor</button>
+      <button type="button" class="chip" id="chip-chassis" onclick="selectZone('chassis', 'Chassi & Axlar')">Axlar/Broms</button>
+      <button type="button" class="chip" id="chip-doors" onclick="selectZone('doors', 'Dörrar')">Dörrar</button>
+      <button type="button" class="chip" id="chip-front" onclick="selectZone('front', 'Front/El')">Front/El</button>
     </div>
 
     <input type="text" id="search_box" placeholder="Sök del, placering eller fel (t.ex. RAS, gas, EBS)..." oninput="renderParts()" />
-    <button class="btn btn-dark" onclick="openAddModal()">+ Lägg till egen del / anteckning</button>
+    <button type="button" class="btn btn-dark" onclick="openAddModal()">+ Lägg till egen del / anteckning</button>
   </div>
 
-  <!-- Resultatlista -->
   <div id="parts_list"></div>
+
+  <button type="button" class="top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">↑</button>
+
+  <!-- Modal för detaljer vid klick på kort -->
+  <div class="modal" id="detail_modal" onclick="closeDetailModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span id="det_cat" class="part-cat"></span>
+      <h2 id="det_name" style="margin:8px 0;font-size:19px;color:var(--dark);"></h2>
+      <div id="det_loc" class="part-loc" style="margin-bottom:10px;"></div>
+      <p id="det_desc" style="font-size:14px;line-height:1.5;color:#2C2C2E;"></p>
+      <div id="det_tip" class="part-tip" style="font-size:13px;margin-bottom:12px;"></div>
+      <button type="button" class="btn btn-dark" onclick="closeDetailModal()">Stäng</button>
+    </div>
+  </div>
 
   <!-- Modal för att lägga till ny del -->
   <div class="modal" id="add_modal">
@@ -163,34 +166,32 @@
       <select id="new_zone">
         <option value="engine">Motorrum Bak (E2876)</option>
         <option value="cng">Taket (CNG-gassystem)</option>
-        <option value="chassis">Chassi, Luft & 3 Axlar</option>
-        <option value="doors">Dörrar & Kaross</option>
-        <option value="front">Front & Förarplats</option>
+        <option value="chassis">Chassi, Luft &amp; 3 Axlar</option>
+        <option value="doors">Dörrar &amp; Kaross</option>
+        <option value="front">Front &amp; Förarplats</option>
       </select>
 
       <label>Exakt placering på A44 (15M):</label>
       <input type="text" id="new_loc" placeholder="t.ex. Vänster sida i motorrummet" />
 
-      <label>Funktion & Beskrivning:</label>
+      <label>Funktion &amp; Beskrivning:</label>
       <textarea id="new_desc" rows="3" placeholder="Vad gör delen..."></textarea>
 
       <label>Kontroll / Vanligt fel (Valfritt):</label>
       <input type="text" id="new_tip" placeholder="t.ex. Kontrollera läckage med såpvatten" />
 
-      <button class="btn btn-primary" onclick="saveCustomPart()">Spara del</button>
-      <button class="btn btn-muted" onclick="closeAddModal()">Avbryt</button>
+      <button type="button" class="btn btn-primary" onclick="saveCustomPart()">Spara del</button>
+      <button type="button" class="btn btn-muted" onclick="closeAddModal()">Avbryt</button>
     </div>
   </div>
 
 <script>
   const defaultParts = [
-    // CNG TAKET
     { zone: "cng", cat: "CNG-Gas", name: "CNG-Gastankar (Komposit/Stål)", loc: "Taket (under takkåpan fram/mitten)", desc: "Lagrar komprimerad naturgas/biogas vid ca 200 bar tryck.", tip: "Kontrollera fästband, sprickor och besiktningsdatum." },
     { zone: "cng", cat: "CNG-Gas", name: "Magnetventiler på tankar (Tankventiler)", loc: "Direkt på varje gastank på taket", desc: "Öppnar och stänger gastillförseln elektriskt vid tändning på/av.", tip: "Om en tank inte töms: kontrollera 24V-spolen på ventilen." },
     { zone: "cng", cat: "CNG-Gas", name: "PRD-Säkerhetsventiler (Smältsäkring)", loc: "På gastankarna på taket", desc: "Släpper ut gas kontrollerat vid extrem värme/brand (ca 110°C).", tip: "Får aldrig målas över eller blockeras." },
     { zone: "cng", cat: "CNG-Gas", name: "Högtrycksfilter (CNG-filter)", loc: "Taket / Bakre gasledning före regulator", desc: "Filtrerar bort olja och partiklar från kompressorn innan gasen når motorn.", tip: "Dränera och byt filterinsats vid serviceintervall." },
 
-    // MOTOR E2876
     { zone: "engine", cat: "Motor E2876", name: "Gastrycksregulator (Reducerventil)", loc: "Motorrum bak, vänster/övre sida", desc: "Sänker gastrycket från 200 bar till ca 7-8 bar arbetstryck till motorn.", tip: "Värms av kylvätska – kontrollera kylvätskeslangar så den inte fryser!" },
     { zone: "engine", cat: "Motor E2876", name: "Gasinjektorer (Gasventiler)", loc: "På insugningsröret (6 st, en per cylinder)", desc: "Doserar exakt mängd gas till varje cylinder styrt av motorstyrdonet (ME7).", tip: "Ojämn tomgång/misständning beror ofta på kärvande gasinjektor." },
     { zone: "engine", cat: "Motor E2876", name: "Tändspolar & Tändstift (CNG)", loc: "Topplocket under ventilkåpan (6 st)", desc: "CNG-motorer kräver hög tändspänning och speciella iridium-tändstift.", tip: "Känsliga för fukt; kontrollera tändhattar vid felkod på misständning." },
@@ -198,40 +199,39 @@
     { zone: "engine", cat: "Motor E2876", name: "Gasspjäll (Elektroniskt spjällhus)", loc: "Mellan laddluftkylare och insug", desc: "Reglerar luftmängden in i gasmotorn.", tip: "Rengör spjällhuset från sot/olja om tomgången pendlar." },
     { zone: "engine", cat: "Motor E2876", name: "Kylpaket & Hydrostatisk fläkt", loc: "Vänster sida i motorrummet bak", desc: "Kyler kylvätska och laddluft (Intercooler). Gasmotorer går varmare än diesel.", tip: "Blås rent kylaren regelbundet; kontrollera hydrauloljenivå för fläkten." },
 
-    // CHASSI & 3 AXLAR (A44)
     { zone: "chassis", cat: "3-Axel (RAS)", name: "RAS-Styrning (Bakaxelstyrning)", loc: "3:e axeln (löpaxeln längst bak)", desc: "Elektrohydrauliskt system som styr 3:e axeln i kurvor för minskad svängradie på 15m-bussen.", tip: "Vid fel på RAS låses axeln i mittläge. Kontrollera vinkelgivare och hydraulnivå." },
     { zone: "chassis", cat: "Chassi & Luft", name: "Lufttork (APM / Air Processing)", loc: "Chassi före drivaxeln / vänster sida", desc: "Torkar tryckluften och fördelar trycket till bromskretsar och luftfjädring.", tip: "Byt torkpatron regelbundet för att förhindra frysning i ventiler vintertid." },
     { zone: "chassis", cat: "Broms (EBS)", name: "EBS-Axelmodulator", loc: "Vid framaxel, drivaxel och 3:e axel", desc: "Styr bromstrycket elektroniskt till bromscylindrarna och läser ABS-givare.", tip: "Kontrollera kablage och luftläckage vid felkoder på EBS." },
     { zone: "chassis", cat: "Chassi & Luft", name: "ECAS-Nivåventiler & Luftbälgar", loc: "Vid samtliga 3 axlar (6-8 luftbälgar)", desc: "Sköter bussens körhöjd och nigning (Kneeling) vid hållplatser.", tip: "Kontrollera nivåstagen (länkarmarna) på ECAS-givarna om bussen lutar." },
     { zone: "chassis", cat: "Drivlina", name: "Automatväxellåda (ZF EcoLife / Voith)", loc: "Mellan motor E2876 och drivaxeln (2:a axeln)", desc: "Överför kraften med inbyggd retarder för mjuk inbromsning.", tip: "Kontrollera oljenivå och växellådskylare." },
 
-    // DÖRRAR & KAROSS
     { zone: "doors", cat: "Dörrar", name: "Dörrmotorer / Luftcylindrar", loc: "Ovanför dörrbladen i takboxen", desc: "Öppnar och stänger dörr 1, 2 och 3 (tryckluft eller eldrivna).", tip: "Justera ändlägesgivare och dämpning om dörren slår hårt." },
     { zone: "doors", cat: "Dörrar", name: "Klämskydd & Fotoceller", loc: "Dörrkanter och insteg", desc: "Förhindrar att passagerare kläms och öppnar dörren automatiskt vid motstånd.", tip: "Rengör fotoceller och kontrollera luftslangen i gummilisten." },
     { zone: "doors", cat: "Kaross", name: "Rullstolsramp (Manuell/El)", loc: "Vid mittdörren (Dörr 2)", desc: "Fälls ut för rullstol/barnvagn och har säkerhetsbrytare kopplad till hållplatsbroms.", tip: "Bussen kan inte köra om rampens mikrobrytare indikerar att den är utfälld." },
 
-    // FRONT & FÖRARPLATS
     { zone: "front", cat: "Front/El", name: "Huvudcentral El (ZBR2 / FFR)", loc: "Bakom lucka vid förarplats / frontlucka", desc: "Bussens centraldator (ZBR2) och fordonsdator (FFR) samt säkringar och reläer.", tip: "Här finns diagnosuttaget (OBD) för MAN-cats." },
     { zone: "front", cat: "Front/El", name: "Gasläckagevarnare (Gassensorer)", loc: "I taket, motorrummet och vid tankar", desc: "Varnar föraren med röd lampa och ljudsignal om gasläckage uppstår.", tip: "Sensorelementen har begränsad livslängd och byts enligt serviceplan." },
-    { zone: "front", cat: "Front/El", name: "24V Huvudbatterier & Huvudströmbrytare", loc: "Batterilåda vänster sida fram/mitten", desc: "Två 12V-batterier seriekopplade för 24V systemspänning.", tip: "Vänta alltid ca 2 minuter efter tändning av innan huvudbrytaren slås av (pga CNG/styrdon)." }
+    { zone: "front", cat: "Front/El", name: "24V Huvudbatterier & Huvudströmbrytare", loc: "Batterilåda vänster sida fram/mitten", desc: "Två 12V-batterier seriekopplade för 24V systemspänning.", tip: "Vänta alltid ca 2 minuter efter tändning av innan huvudbrytaren slås av." }
   ];
 
-  let customParts = JSON.parse(localStorage.getItem("man_a44_custom_parts") || "[]");
+  let customParts = [];
+  try {
+    customParts = JSON.parse(localStorage.getItem("man_a44_custom_parts") || "[]");
+  } catch (e) {
+    customParts = [];
+  }
+
   let activeZone = "all";
 
   function selectZone(zone, label) {
     activeZone = zone;
     document.getElementById("selected_zone_text").innerText = label;
 
-    // Uppdatera aktiva chips
-    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-    const zoneMap = { all: 0, cng: 1, engine: 2, chassis: 3, doors: 4, front: 5 };
-    if (zoneMap[zone] !== undefined) {
-      document.querySelectorAll(".chip")[zoneMap[zone]].classList.add("active");
-    }
+    document.querySelectorAll(".chip").forEach(function(c) { c.classList.remove("active"); });
+    const activeChip = document.getElementById("chip-" + zone);
+    if (activeChip) activeChip.classList.add("active");
 
-    // Markera i SVG
-    document.querySelectorAll(".hotspot").forEach(h => h.classList.remove("active"));
+    document.querySelectorAll(".hotspot").forEach(function(h) { h.classList.remove("active"); });
     if (zone !== "all") {
       const el = document.getElementById("zone-" + zone);
       if (el) el.classList.add("active");
@@ -241,20 +241,20 @@
   }
 
   function renderParts() {
-    const allParts = [...customParts, ...defaultParts];
+    const allParts = customParts.concat(defaultParts);
     document.getElementById("count_all").innerText = allParts.length;
 
     const q = document.getElementById("search_box").value.toLowerCase().trim();
     const container = document.getElementById("parts_list");
     container.innerHTML = "";
 
-    const filtered = allParts.filter(p => {
+    const filtered = allParts.filter(function(p) {
       const matchZone = (activeZone === "all") || (p.zone === activeZone);
       const matchQuery = !q ||
-        p.name.toLowerCase().includes(q) ||
-        p.loc.toLowerCase().includes(q) ||
-        p.desc.toLowerCase().includes(q) ||
-        (p.tip && p.tip.toLowerCase().includes(q));
+        p.name.toLowerCase().indexOf(q) !== -1 ||
+        p.loc.toLowerCase().indexOf(q) !== -1 ||
+        p.desc.toLowerCase().indexOf(q) !== -1 ||
+        (p.tip && p.tip.toLowerCase().indexOf(q) !== -1);
       return matchZone && matchQuery;
     });
 
@@ -263,20 +263,40 @@
       return;
     }
 
-    filtered.forEach(p => {
+    filtered.forEach(function(p) {
       const card = document.createElement("div");
       card.className = "part-card";
-      card.innerHTML = `
-        <div class="part-top">
-          <div class="part-name">${escapeHtml(p.name)}</div>
-          <span class="part-cat">${escapeHtml(p.cat)}</span>
-        </div>
-        <div class="part-loc">📍 ${escapeHtml(p.loc)}</div>
-        <div class="part-desc">${escapeHtml(p.desc)}</div>
-        ${p.tip ? `<div class="part-tip">🔧 <b>Tips:</b> ${escapeHtml(p.tip)}</div>` : ""}
-      `;
+      card.onclick = function() { openDetailModal(p); };
+      let tipHtml = p.tip ? '<div class="part-tip">🔧 <b>Tips:</b> ' + escapeHtml(p.tip) + '</div>' : '';
+      card.innerHTML =
+        '<div class="part-top">' +
+          '<div class="part-name">' + escapeHtml(p.name) + '</div>' +
+          '<span class="part-cat">' + escapeHtml(p.cat) + '</span>' +
+        '</div>' +
+        '<div class="part-loc">📍 ' + escapeHtml(p.loc) + '</div>' +
+        '<div class="part-desc">' + escapeHtml(p.desc) + '</div>' +
+        tipHtml;
       container.appendChild(card);
     });
+  }
+
+  function openDetailModal(p) {
+    document.getElementById("det_cat").innerText = p.cat;
+    document.getElementById("det_name").innerText = p.name;
+    document.getElementById("det_loc").innerText = "📍 Placering: " + p.loc;
+    document.getElementById("det_desc").innerText = p.desc;
+    const tipEl = document.getElementById("det_tip");
+    if (p.tip) {
+      tipEl.style.display = "block";
+      tipEl.innerHTML = "🔧 <b>Kontroll & Tips:</b> " + escapeHtml(p.tip);
+    } else {
+      tipEl.style.display = "none";
+    }
+    document.getElementById("detail_modal").style.display = "flex";
+  }
+
+  function closeDetailModal() {
+    document.getElementById("detail_modal").style.display = "none";
   }
 
   function openAddModal() {
@@ -308,15 +328,18 @@
     };
 
     customParts.unshift({
-      zone,
+      zone: zone,
       cat: catNames[zone] || "Egen",
-      name,
-      loc,
+      name: name,
+      loc: loc,
       desc: desc || "Egen anteckning",
-      tip
+      tip: tip
     });
 
-    localStorage.setItem("man_a44_custom_parts", JSON.stringify(customParts));
+    try {
+      localStorage.setItem("man_a44_custom_parts", JSON.stringify(customParts));
+    } catch (e) {}
+
     document.getElementById("new_name").value = "";
     document.getElementById("new_loc").value = "";
     document.getElementById("new_desc").value = "";
@@ -326,7 +349,13 @@
   }
 
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    if (!str) return "";
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   renderParts();
