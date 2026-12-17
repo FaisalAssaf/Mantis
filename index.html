@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MAN A44 CNG" />
-  <title>MAN A44 CNG (15M)</title>
+  <meta name="apple-mobile-web-app-title" content="MAN Verkstad" />
+  <title>MAN Lion's City - Verkstadsmanual</title>
   <style>
     :root {
       --primary: #E4002B;
@@ -36,21 +36,36 @@
       flex-direction: column;
       gap: 6px;
     }
+    .bus-roof-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 6px;
+      width: 92%;
+      margin: 0 auto;
+    }
     .bus-roof-btn {
       background: #2E7D32;
       color: white;
       border: 2px solid transparent;
       border-radius: 10px;
-      padding: 8px;
-      font-size: 11px;
+      padding: 8px 4px;
+      font-size: 10px;
       font-weight: 700;
-      width: 85%;
-      margin: 0 auto;
+      cursor: pointer;
+    }
+    .bus-ac-btn {
+      background: #6A1B9A;
+      color: white;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 10px;
+      font-weight: 700;
       cursor: pointer;
     }
     .bus-body-row {
       display: grid;
-      grid-template-columns: 1fr 1.8fr 1.2fr;
+      grid-template-columns: 1fr 1.7fr 1.3fr;
       gap: 6px;
     }
     .bus-zone-btn {
@@ -156,11 +171,12 @@
       margin-bottom: 10px;
       direction: ltr;
       text-align: left;
+      white-space: pre-wrap;
     }
 
     /* Modaler */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; padding: 15px; }
-    .modal-content { background: white; border-radius: 16px; padding: 18px; width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; }
+    .modal-content { background: white; border-radius: 16px; padding: 18px; width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto; }
     .modal-icon-preview {
       width: 96px; height: 96px; margin: 0 auto 12px; background: #F4F6F9;
       border-radius: 16px; display: flex; justify-content: center; align-items: center;
@@ -181,8 +197,8 @@
 <body>
 
   <div class="header">
-    <h1>MAN Lions City A44 (15M)</h1>
-    <p>NL 313 CNG • Motor E2876 • 3-Axlar (RAS)</p>
+    <h1>MAN Lion's City (A44 / New LC)</h1>
+    <p>CNG E2876/E1856 • Diesel D1556 • Broms • Värme/AC</p>
   </div>
 
   <!-- Interaktiv Buss-ritning -->
@@ -193,9 +209,14 @@
     </div>
     
     <div class="bus-diagram">
-      <button type="button" class="bus-roof-btn" id="btn-zone-cng" onclick="selectZone('cng', 'Taket (CNG-gas)')">
-        TAK: CNG-GASTANKAR &amp; PRD-VENTILER
-      </button>
+      <div class="bus-roof-row">
+        <button type="button" class="bus-roof-btn" id="btn-zone-cng" onclick="selectZone('cng', 'Taket (CNG-gas)')">
+          TAK: CNG-GASTANKAR
+        </button>
+        <button type="button" class="bus-ac-btn" id="btn-zone-hvac" onclick="selectZone('hvac', 'Värme &amp; AC')">
+          VÄRME &amp; AC
+        </button>
+      </div>
 
       <div class="bus-body-row">
         <button type="button" class="bus-zone-btn z-front" id="btn-zone-front" onclick="selectZone('front', 'Front &amp; Förarplats')">
@@ -204,13 +225,13 @@
         <button type="button" class="bus-zone-btn z-doors" id="btn-zone-doors" onclick="selectZone('doors', 'Dörrar &amp; Kaross')">
           DÖRRAR, RAMP<br>&amp; KAROSS
         </button>
-        <button type="button" class="bus-zone-btn z-engine" id="btn-zone-engine" onclick="selectZone('engine', 'Motorrum Bak (E2876)')">
-          MOTOR<br>E2876 CNG
+        <button type="button" class="bus-zone-btn z-engine" id="btn-zone-engine" onclick="selectZone('engine', 'Motor (E2876 / E1856 / D1556)')">
+          MOTOR<br>CNG / DIESEL
         </button>
       </div>
 
       <button type="button" class="bus-chassis-btn" id="btn-zone-chassis_all" onclick="selectZone('chassis_all', 'Chassi, Broms &amp; 3 Axlar')">
-        CHASSI: BROMSAR, LUFTTORK &amp; 3-AXEL (RAS)
+        CHASSI: BROMSAR, EAM/LUFT &amp; 3-AXEL (RAS)
       </button>
 
       <div class="bus-wheels">
@@ -228,14 +249,15 @@
     <div class="chips">
       <button type="button" class="chip active" id="chip-all" onclick="selectZone('all', 'Alla delar')">Alla (<span id="count_all">0</span>)</button>
       <button type="button" class="chip" id="chip-broms" onclick="selectZone('broms', 'Bromssystem')">Broms</button>
+      <button type="button" class="chip" id="chip-engine" onclick="selectZone('engine', 'Motor')">Motor</button>
+      <button type="button" class="chip" id="chip-hvac" onclick="selectZone('hvac', 'Värme &amp; AC')">Värme/AC</button>
       <button type="button" class="chip" id="chip-cng" onclick="selectZone('cng', 'Taket (CNG)')">CNG-Gas</button>
-      <button type="button" class="chip" id="chip-engine" onclick="selectZone('engine', 'Motor E2876')">Motor</button>
       <button type="button" class="chip" id="chip-chassis" onclick="selectZone('chassis', 'Axlar &amp; Luft')">Axlar/Luft</button>
       <button type="button" class="chip" id="chip-doors" onclick="selectZone('doors', 'Dörrar')">Dörrar</button>
       <button type="button" class="chip" id="chip-front" onclick="selectZone('front', 'Front/El')">Front/El</button>
     </div>
 
-    <input type="text" id="search_box" placeholder="Sök del (t.ex. parkeringsbroms, dörrbroms, abs-ventil)..." oninput="renderParts()" />
+    <input type="text" id="search_box" placeholder="Sök del, mätvärde eller felkod (t.ex. Valeo, E1856, 40 Nm, E30)..." oninput="renderParts()" />
     <button type="button" class="btn btn-dark" onclick="openAddModal()">+ Lägg till egen del / anteckning</button>
   </div>
 
@@ -261,31 +283,32 @@
   <!-- Modal för att lägga till ny del -->
   <div class="modal" id="add_modal">
     <div class="modal-content">
-      <h3 style="margin-top:0;">Lägg till ny del i MAN A44</h3>
+      <h3 style="margin-top:0;">Lägg till ny del i MAN</h3>
       <label>Delens namn (Svenska / Tekniskt):</label>
-      <input type="text" id="new_name" placeholder="t.ex. Bromsok bak vänster" />
+      <input type="text" id="new_name" placeholder="t.ex. Magnetventil värme" />
 
       <label>Sektion på bussen:</label>
       <select id="new_zone">
         <option value="broms">Bromssystem</option>
-        <option value="engine">Motorrum Bak (E2876)</option>
+        <option value="engine">Motor (CNG / Diesel)</option>
+        <option value="hvac">Värme &amp; AC (Valeo / Bader)</option>
         <option value="cng">Taket (CNG-gassystem)</option>
         <option value="chassis">Axlar, Luft &amp; Drivlina</option>
         <option value="doors">Dörrar &amp; Kaross</option>
         <option value="front">Front &amp; Förarplats</option>
       </select>
 
-      <label>Exakt placering på A44 (15M):</label>
-      <input type="text" id="new_loc" placeholder="t.ex. 3:e axeln höger sida" />
+      <label>Exakt placering på bussen:</label>
+      <input type="text" id="new_loc" placeholder="t.ex. Vänster sida motorrum" />
 
-      <label>Multimeter-värden (Valfritt):</label>
-      <input type="text" id="new_multi" placeholder="t.ex. R = 1000 Ω | 24 V DC" />
+      <label>Multimeter / Mätvärden (Valfritt):</label>
+      <input type="text" id="new_multi" placeholder="t.ex. R = 20 Ω | 24 V DC" />
 
       <label>Funktion &amp; Beskrivning:</label>
       <textarea id="new_desc" rows="3" placeholder="Vad gör delen..."></textarea>
 
       <label>Kontroll / Vanligt fel (Valfritt):</label>
-      <input type="text" id="new_tip" placeholder="t.ex. Kontrollera glidpinnar" />
+      <input type="text" id="new_tip" placeholder="t.ex. Kontrollera säkring" />
 
       <button type="button" class="btn btn-primary" onclick="saveCustomPart()">Spara del</button>
       <button type="button" class="btn btn-muted" onclick="closeAddModal()">Avbryt</button>
@@ -305,52 +328,54 @@
     axle: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="8" y="14" width="10" height="36" rx="3" fill="#263238"/><rect x="46" y="14" width="10" height="36" rx="3" fill="#263238"/><line x1="18" y1="32" x2="46" y2="32" stroke="#EF6C00" stroke-width="6"/><circle cx="32" cy="32" r="7" fill="#37474F"/></svg>',
     airbag: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="18" y="12" width="28" height="6" rx="2" fill="#546E7A"/><path d="M20 18 Q12 26 20 32 Q12 38 20 46 L44 46 Q52 38 44 32 Q52 26 44 18 Z" fill="#263238"/><rect x="18" y="46" width="28" height="6" rx="2" fill="#546E7A"/></svg>',
     door: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="10" width="40" height="44" rx="3" fill="#00838F" stroke="#004D40" stroke-width="2"/><line x1="32" y1="10" x2="32" y2="54" stroke="#FFFFFF" stroke-width="2"/><rect x="17" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/><rect x="37" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/></svg>',
-    el: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="30" rx="4" fill="#1E252B"/><rect x="18" y="12" width="8" height="6" fill="#E4002B"/><rect x="38" y="12" width="8" height="6" fill="#0277BD"/><path d="M34 23 L26 34 L32 34 L29 43 L38 32 L32 32 Z" fill="#FFCA28"/></svg>'
+    el: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="30" rx="4" fill="#1E252B"/><rect x="18" y="12" width="8" height="6" fill="#E4002B"/><rect x="38" y="12" width="8" height="6" fill="#0277BD"/><path d="M34 23 L26 34 L32 34 L29 43 L38 32 L32 32 Z" fill="#FFCA28"/></svg>',
+    hvac: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="6" fill="#6A1B9A"/><path d="M22 24 Q26 32 22 40 M32 22 Q36 32 32 42 M42 24 Q46 32 42 40" fill="none" stroke="#FF5252" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="20" r="2.5" fill="#40C4FF"/></svg>'
   };
 
   var defaultParts = [
-    // BROMS
-    { icon: "disc", zone: "broms", cat: "Broms", name: "Bromsok (Skivbromsok Knorr-Bremse)", loc: "Vid samtliga 6 hjul (Axel 1, 2 och 3)", multi: "Mekanisk del (Spel i glidpinnar < 1.5 mm)", desc: "Pressar bromsbeläggen mot bromsskivan med hjälp av bromscylinderns tryckstång.", tip: "Kontrollera att oket löper lätt på glidpinnarna (styrbultarna) och att gummidamaskerna är hela." },
-    { icon: "cylinder", zone: "broms", cat: "Broms", name: "Bromscylinder & Fjäderbromscylinder", loc: "Monterade direkt på bromsoken på alla 3 axlar", multi: "Lufttryck: Färdbroms 0–8.5 bar | P-broms släpp > 6.0 bar", desc: "Membrancylindrar (fram) sköter färdbroms; Kombicylindrar med fjäder (bak) sköter både färdbroms och parkeringsbroms.", tip: "Om parkeringsbromsen inte släpper: kontrollera lufttryck i fjäderkammaren eller lossa mekaniska lossningsbulten vid bogsering." },
-    { icon: "disc", zone: "broms", cat: "Broms", name: "Bromsskiva (Ventilerad)", loc: "Monterad på hjulnaven på alla 6 hjul", multi: "Tjocklek: Ny 45 mm | Min-gräns 37 mm", desc: "Roterar med hjulet och bromsas av beläggen. Kyls genom interna luftkanaler.", tip: "Mät skivans tjocklek (min-mått instansat på skivan) och kontrollera djupa värmesprickor." },
-    { icon: "pads", zone: "broms", cat: "Broms", name: "Bromsbelägg (Bromsklossar)", loc: "Inuti varje bromsok (2 st per hjul, totalt 12 st)", multi: "Friktionsbelägg min-tjocklek: 2 mm över stålplatta", desc: "Friktionsbelägg som slits mot bromsskivan vid inbromsning.", tip: "Byt alltid belägg parvis på hela axeln (vänster + höger) och rengör beläggstyrningarna i oket." },
-    { icon: "pads", zone: "broms", cat: "Broms", name: "Slitagegivare (Beläggslitagegivare)", loc: "Inbyggd i bromsbeläggen / bromsoket på alla 6 hjul", multi: "Hel = 0–2 Ω (sluten) | Sliten/Avbrott = OL | Potentiometer = 0.5–4.5 V", desc: "Mäter kontinuerligt kvarvarande tjocklek på bromsbeläggen och varnar på instrumentpanelen.", tip: "Byts alltid i samband med byte av bromsbelägg. Kontrollera kablage mot skav." },
-    { icon: "sensor", zone: "broms", cat: "Broms", name: "ABS-givare & Polhjul (Varvtalsgivare)", loc: "I hjulnavet vid varje hjul", multi: "Ω = 900–1800 Ω | AC vid snurr > 0.2 V~ | Jord = OL", desc: "Läser hjulets rotationshastighet till EBS-styrdonet för att förhindra hjullåsning och slirning (ASR).", tip: "Tryck in givaren helt mot polhjulet vid montering; fel luftgap ger ABS/EBS-felkod." },
-    { icon: "valve", zone: "broms", cat: "Broms", name: "ABS-ventil framaxel (ABS-reglerventil)", loc: "Chassi vid framaxeln (vänster och höger sida före bromscylinder)", multi: "Inlopps-/Utloppsspole Ω = 12–20 Ω | Matning = 24 V DC | Jord = OL", desc: "Reglerar lufttrycket separat till vänster och höger frambroms vid ABS-ingrepp under styrning.", tip: "Kontrollera att luftutsläppet (ljuddämparen) under ventilen inte är igensatt och mät resistansen på de två magnetspolarna." },
-    { icon: "sensor", zone: "broms", cat: "Broms", name: "Tryckgivare parkeringsbroms (P-broms)", loc: "Ventilblock under förarplats / Chassi vänster fram", multi: "Släppt P-broms (> 6.0 bar) = 0 Ω (sluten) | Aktiv P-broms = OL (eller 0.5–4.5 V)", desc: "Känner av lufttrycket i parkeringsbromskretsen och skickar signal till ZBR2/instrumentpanel (P-lampa).", tip: "Om P-lampan lyser trots att handbromsen är släppt: kontrollera lufttrycket fram till givaren och mät kontakten." },
-    { icon: "sensor", zone: "broms", cat: "Broms", name: "Tryckgivare dörrbroms (Hållplatsbroms)", loc: "Vid hållplatsbromsventilen (under förarplats / vid dörr 2)", multi: "Matning = 24 V DC | Aktiverad (2–3 bar) = 0 Ω (sluten) | Inaktiv = OL", desc: "Bekräftar att hållplatsbromsen ligger på när dörrarna öppnas så att bussen inte kan köra iväg.", tip: "Om dörrarna inte öppnar eller bussen vägrar släppa bromsen efter stängda dörrar: kontrollera denna givare och magnetventilen." },
-    { icon: "hose", zone: "broms", cat: "Broms", name: "Bromsslangar (Tryckluftsslangar)", loc: "Mellan chassi och bromscylindrar på alla axlar", multi: "Arbetstryck: upp till 10–12.5 bar (Kontrollera med såpvatten)", desc: "Flexibla luftslangar som tål styrutslag och fjädringsrörelser.", tip: "Särskilt utsatta på 1:a axeln och styrande 3:e axeln (RAS) – kontrollera sprickor och skav." },
-    { icon: "valve", zone: "broms", cat: "Broms", name: "EBS-Axelmodulator", loc: "Chassi vid drivaxel (2:a axel) och 3:e axel", multi: "Matning = 24 V DC | Ventiler R = 15–30 Ω | CAN-buss = 60 Ω", desc: "Reglerar bromstrycket blixtsnabbt elektroniskt till bakaxlarnas bromscylindrar.", tip: "Kontrollera elkontakter och luftläckage vid felkoder på EBS." },
+    // ================= BROMS (Med officiella Knorr & Wabco mått) =================
+    { icon: "disc", zone: "broms", cat: "Broms", name: "Bromsok (Knorr SN5000/6000/7000 & Wabco NG22MAX)", loc: "Vid samtliga 6 hjul (Axel 1, 2 och 3)", multi: "Spel (Clearance) = 0.7–1.2 mm | Wabco hållarbult = 40 Nm", desc: "Pressar bromsbeläggen mot bromsskivan. Justera aldrig justeraren utan 10 mm adapter och vrid alltid tillbaka 3 klick.", tip: "Använd bladmått (1.2 mm) mellan yttre belägg och ok vid inställning. Smörj styrbultar med 09.15011-0036." },
+    { icon: "pads", zone: "broms", cat: "Broms", name: "Bromsbelägg & Slitagegivare (Knorr / Wabco)", loc: "Inuti varje bromsok (2 st per hjul, totalt 12 st)", multi: "Min-tjocklek: SN5000 = 2 mm | SN6000/7000 & Wabco = 3 mm\nGivare: Hel = 0–2 Ω | Sliten/brott = OL", desc: "Ny tjocklek: SN6000/7000 & Wabco = 30 mm (SN5000: inre 34 mm, yttre 27 mm). Byt alltid parvis på hela axeln.", tip: "Tryck aldrig på bromsen/hållplatsbromsen när belägg eller ok är demonterade – det förstör justeraren!" },
+    { icon: "cylinder", zone: "broms", cat: "Broms", name: "Bromscylinder & Fjäderbromscylinder", loc: "Monterade direkt på bromsoken på alla 3 axlar", multi: "P-broms släpp > 6.0 bar | Mekanisk lossning max 35 Nm | Återdragning = 70 Nm", desc: "Membrancylindrar (fram) och kombicylindrar med fjäder (bakaxel 2 & 3) för färd- och parkeringsbroms.", tip: "Vid bogsering utan luft: skruva ut löseskruven (max 35 Nm). Dra tillbaka med 70 Nm innan körning!" },
+    { icon: "disc", zone: "broms", cat: "Broms", name: "Bromsskiva (Ventilerad)", loc: "Monterad på hjulnaven på alla 6 hjul", multi: "Tjocklek: Ny = 45 mm | Min-gräns = 37 mm", desc: "Roterar med hjulet och kyls via interna luftkanaler.", tip: "Kontrollera värmesprickor och mät tjockleken på flera punkter." },
+    { icon: "sensor", zone: "broms", cat: "Broms", name: "ABS-givare & Polhjul (Varvtalsgivare)", loc: "I hjulnavet vid varje hjul", multi: "R = 900–1800 Ω | AC vid snurr > 0.2 V~ | Jord = OL", desc: "Läser hjulets rotationshastighet till EBS-styrdonet för ABS och ASR.", tip: "Tryck in givaren helt mot polhjulet vid montering; fel luftgap ger ABS-felkod." },
+    { icon: "valve", zone: "broms", cat: "Broms", name: "ABS-ventil framaxel (ABS-reglerventil)", loc: "Chassi vid framaxeln (vänster & höger sida före bromscylinder)", multi: "Inlopps-/Utloppsspole R = 12–20 Ω | Matning = 24 V DC | Jord = OL", desc: "Reglerar lufttrycket separat till vänster och höger frambroms vid ABS-ingrepp.", tip: "Kontrollera att ljuddämparen undertill inte är igensatt och mät de två magnetspolarna." },
+    { icon: "sensor", zone: "broms", cat: "Broms", name: "Tryckgivare parkeringsbroms (P-broms)", loc: "Ventilblock under förarplats / Chassi vänster fram", multi: "Släppt P-broms (> 6.0 bar) = 0 Ω (sluten) | Aktiv P-broms = OL (eller 0.5–4.5 V)", desc: "Känner av trycket i parkeringsbromskretsen (Krets 3) och styr P-lampan på instrumentpanelen.", tip: "Om P-lampan lyser trots släppt handbroms: kontrollera lufttrycket fram till givaren och mät kontakten." },
+    { icon: "sensor", zone: "broms", cat: "Broms", name: "Tryckgivare dörrbroms (Hållplatsbroms HSB)", loc: "Vid hållplatsbromsventilen (under förarplats / vid dörr 2)", multi: "Matning = 24 V DC | Aktiverad (2–3 bar) = 0 Ω (sluten) | Inaktiv = OL", desc: "Bekräftar att hållplatsbromsen ligger på när dörrarna öppnas (Anfahrsperre).", tip: "Om dörrarna inte öppnar eller bussen inte släpper bromsen: kontrollera givaren och HSB-magnetventilen." },
+    { icon: "valve", zone: "broms", cat: "Broms", name: "EBS-Axelmodulator & Bromsslangar", loc: "Chassi vid drivaxel och 3:e axel", multi: "Matning = 24 V DC | Ventiler R = 15–30 Ω | CAN = 60 Ω", desc: "Styr bromstrycket elektroniskt till bakaxlarna via flexibla luftslangar.", tip: "Kontrollera bromsslangar mot skav på styrande axel 1 och axel 3 (RAS)." },
 
-    // CNG TAKET
-    { icon: "tank", zone: "cng", cat: "CNG-Gas", name: "CNG-Gastankar (Komposit/Stål)", loc: "Taket (under takkåpan fram/mitten)", multi: "Max arbetstryck = 200 bar (vid 15°C)", desc: "Lagrar komprimerad naturgas/biogas vid ca 200 bar tryck.", tip: "Kontrollera fästband, sprickor och besiktningsdatum." },
-    { icon: "valve", zone: "cng", cat: "CNG-Gas", name: "Magnetventiler på tankar (Tankventiler)", loc: "Direkt på varje gastank på taket", multi: "Spole Ω = 15–30 Ω | Matning = 24 V DC | Jord = OL", desc: "Öppnar och stänger gastillförseln elektriskt vid tändning på/av.", tip: "Om en tank inte töms: kontrollera 24V-spolen på ventilen." },
-    { icon: "valve", zone: "cng", cat: "CNG-Gas", name: "PRD-Säkerhetsventiler (Smältsäkring)", loc: "På gastankarna på taket", multi: "Termisk utlösning: ca 110 °C (Mekanisk)", desc: "Släpper ut gas kontrollerat vid extrem värme/brand (ca 110°C).", tip: "Får aldrig målas över eller blockeras." },
-    { icon: "cylinder", zone: "cng", cat: "CNG-Gas", name: "Högtrycksfilter (CNG-filter)", loc: "Taket / Bakre gasledning före regulator", multi: "Tryckklass = 200–250 bar (Dräneras vid service)", desc: "Filtrerar bort olja och partiklar från kompressorn innan gasen når motorn.", tip: "Dränera och byt filterinsats vid serviceintervall." },
+    // ================= MOTOR (E2876 CNG, E1856 CNG, D1556 & Hybrid) =================
+    { icon: "valve", zone: "engine", cat: "Motor CNG", name: "Gastrycksregulator & Railtryck (E2876 / E1856)", loc: "Motorrum bak, vänster/övre sida", multi: "In = 200 bar | Railtryck ut = 8 bar (Bosch) | Avstängningsventil R = 15–30 Ω", desc: "Sänker gastrycket från 200 bar till ca 8 bar arbetstryck till gasinjektorerna.", tip: "Värms av kylvätska – kontrollera kylvätskeslangar så regulatorn inte fryser!" },
+    { icon: "engine", zone: "engine", cat: "Motor E1856", name: "Gasmixer, Luftmassemätare & EGR-kylare (E1856 Euro 6d)", loc: "Ovansidan och höger sida av E1856-motorn", multi: "Luftmassemätare = 5 V matning | Gasrail = 8 bar | Kompression 13:1", desc: "Nya E1856-gasmotorn (ersätter E2876) har gasmixer, EGR-kylare, EGC4-styrdon och 3-vägskatalysator.", tip: "Kontrollera oljeavskiljaren (Oil aerosol separator) så olja inte tränger in i gasmixern." },
+    { icon: "engine", zone: "engine", cat: "Motor CNG", name: "Gasinjektorer & Tändspolar (E2876 / E1856)", loc: "Insugningsrör (injektorer) & Topplock (6 tändspolar)", multi: "Injektor R = 1.5–3.0 Ω | Tändspole primär R = 0.5–1.5 Ω | 24 V DC", desc: "Doserar gas och tänder blandningen i de 6 cylindrarna.", tip: "Känsliga för fukt vid motortvätt; misständning beror ofta på tändhatt eller kärvande gasinjektor." },
+    { icon: "sensor", zone: "engine", cat: "Motor CNG", name: "Bredbandslambdasond & Gasspjäll", loc: "Avgasrör före katalysator / Mellan intercooler och insug", multi: "Lambda värmeelement R = 3–10 Ω | Spjäll lägesgivare = 0.5–4.5 V", desc: "Reglerar luft/bränsle-blandningen exakt (Lambda = 1) på gasmotorer.", tip: "Rengör gasspjället från olja/sot om tomgången pendlar." },
+    { icon: "engine", zone: "engine", cat: "Motor D1556", name: "Common Rail Denso & Bränsleförfilter (D1556 Euro 6d)", loc: "Huvudfilter på motor; Förfilter med handpump på chassi bak", multi: "Railtryck = upp till 2500 bar | Vattenavskiljare givare (WiF)", desc: "9-liters D1556 dieselmotor utan EGR, med Denso 2500 bar insprutning, EVBec-avgasbroms och LIN-generatorer.", tip: "Handpumpen sitter nu på förfiltret i bakre luckan – inte på motorns huvudfilter!" },
+    { icon: "el", zone: "engine", cat: "EfficientHybrid", name: "MAN EfficientHybrid (48V CSA & UltraCap)", loc: "CSA mellan motor och växellåda; UltraCap-moduler på taket", multi: "UltraCap = 48 V DC | CSA-motor = 48 V AC | DC/DC-omvandlare = 48V -> 24V", desc: "Vevaxelstartgenerator (CSA) återvinner bromsenergi till takets UltraCap och sköter tyst start/stopp vid hållplatser.", tip: "Bryt alltid högvolts-/48V-systemet enligt säkerhetsrutin innan arbete vid svänghjulskåpan." },
+    { icon: "engine", zone: "engine", cat: "Motor Kylning", name: "Kylpaket & Hydrostatisk fläkt (Nödkörning)", loc: "Vänster sida i motorrummet bak", multi: "Proportionalventil R = 18–28 Ω | Driftstemp = 85–95 °C (Varning > 95°C)", desc: "Kyler kylvätska och laddluft. Vid elfel på styrningen går fläkten automatiskt på maxvarv.", tip: "Nödkörning vid överhettning: dra ur elkontakten på fläktens proportionalventil så går fläkten på 100%!" },
 
-    // MOTOR E2876
-    { icon: "valve", zone: "engine", cat: "Motor E2876", name: "Gastrycksregulator (Reducerventil)", loc: "Motorrum bak, vänster/övre sida", multi: "In = 200 bar | Ut = 7–8 bar | Avstängningsventil R = 15–30 Ω", desc: "Sänker gastrycket från 200 bar till ca 7-8 bar arbetstryck till motorn.", tip: "Värms av kylvätska – kontrollera kylvätskeslangar så den inte fryser!" },
-    { icon: "engine", zone: "engine", cat: "Motor E2876", name: "Gasinjektorer (Gasventiler)", loc: "På insugningsröret (6 st, en per cylinder)", multi: "Spole Ω = 1.5–3.0 Ω (Lågohmig) | Jord = OL", desc: "Doserar exakt mängd gas till varje cylinder styrt av motorstyrdonet (ME7).", tip: "Ojämn tomgång/misständning beror ofta på kärvande gasinjektor." },
-    { icon: "el", zone: "engine", cat: "Motor E2876", name: "Tändspolar & Tändstift (CNG)", loc: "Topplocket under ventilkåpan (6 st)", multi: "Primär Ω = 0.5–1.5 Ω | Matning = 24 V DC | Elektrodavstånd = 0.35 mm", desc: "CNG-motorer kräver hög tändspänning och speciella iridium-tändstift.", tip: "Känsliga för fukt; kontrollera tändhattar vid felkod på misständning." },
-    { icon: "sensor", zone: "engine", cat: "Motor E2876", name: "Bredbandslambdasond", loc: "Avgasröret före katalysatorn", multi: "Värmeelement Ω = 3–10 Ω | Värmematning = 24 V DC", desc: "Mäter syrehalten i avgaserna för exakt bränsle/luft-blandning (Lambda = 1).", tip: "Vanlig orsak till hög bränsleförbrukning eller avgasfelkod." },
-    { icon: "engine", zone: "engine", cat: "Motor E2876", name: "Gasspjäll (Elektroniskt spjällhus)", loc: "Mellan laddluftkylare och insug", multi: "Motor Ω = 2–6 Ω | Lägesgivare = 5 V matning / 0.5–4.5 V signal", desc: "Reglerar luftmängden in i gasmotorn.", tip: "Rengör spjällhuset från sot/olja om tomgången pendlar." },
-    { icon: "engine", zone: "engine", cat: "Motor E2876", name: "Kylpaket & Hydrostatisk fläkt", loc: "Vänster sida i motorrummet bak", multi: "Proportionalventil fläkt Ω = 18–28 Ω | Driftstemp = 85–95 °C", desc: "Kyler kylvätska och laddluft (Intercooler). Gasmotorer går varmare än diesel.", tip: "Blås rent kylaren regelbundet; kontrollera hydrauloljenivå för fläkten." },
+    // ================= VÄRME & AC (Valeo Thermo Plus & Bader E4C) =================
+    { icon: "hvac", zone: "hvac", cat: "Värme Valeo", name: "Valeo / Spheros Thermo Plus (230/300/350) - Översikt", loc: "Värmarutrymme vänster sida / Motorrum", multi: "Spänning = 24 V (20.5–30 V) | Bränsletryck = 10 bar | Effekt = 23/30/35 kW", desc: "Dieseldriven vattenvärmare som värmer motor och kupé. Startar vid < 72°C och stänger av vid 82°C (efterlopp 120 sek).", tip: "Munstycksförvärmaren (80W) aktiveras automatiskt under 5°C och stängs av vid 8°C." },
+    { icon: "el", zone: "hvac", cat: "Värme Valeo", name: "Valeo Blinkkoder (1–15) & Upplåsning av Värmelås", loc: "Visas på kopplingsur / diagnosuttag G på styrenheten", multi: "Underspänning < 20.5 V (>20s) | Överspänning > 30 V (>6s) | Överhettning > 135°C", desc: "Blinkkoder: 1=Ingen start, 2=Flamfel, 3=Spänning, 6=Tempgivare/Överhettning, 7=Magnetventil, 8=Fläktmotor, 9=Vattenpump, 10=Överhettning >135°C, 11=Tändspole, 12=Värmelås.", tip: "Låsa upp Värmelås (Kod 12): Dra INTE ur kontakt C! Ta ur säkringen i > 10 sek, sätt tillbaka, stäng av värmaren och slå på igen." },
+    { icon: "sensor", zone: "hvac", cat: "Värme Valeo", name: "Valeo Komponenter (Temperaturgivare, Flamvakt & Magnetventil)", loc: "Inuti brännarhuvud och på värmeväxlaren", multi: "Överhettningsskydd bryter > 135°C (självåterställande) | Max vattentemp = 82°C", desc: "Temperaturgivaren (pos 3) har inbyggt överhettningsskydd. Vid komponenttest krävs testplugg 11117924A istället för givaren.", tip: "Om värmaren ryker länge efter avstängning: magnetventilen på bränslepumpen läcker och måste bytas." },
+    { icon: "hvac", zone: "hvac", cat: "AC Bader E4C", name: "Bader E4C Klimatpanel - Testläge & Kalibrering", loc: "Förarplatsen (MAN 34.25814-7001)", multi: "Underspänning < 22 V (Display: U) | Kalibrering kräver > 23.5 V", desc: "Testläge (tändning på): Tryck T1+T5 samtidigt ('CodE'). Slå kod Service: T1, T2, T2. Välj program med T4/T5, starta med T3.", tip: "Program -11-: Kalibrerar alla spjäll och vattenventiler (CAL1/CAL2/CAL3). Program -12-: Avluftning/fyllning av vattenkrets." },
+    { icon: "el", zone: "hvac", cat: "AC Bader E4C", name: "Bader E4C Felkoder (Program -31-) & PWM-fläktar", loc: "Diagnosminne i klimatpanelen (raderas endast med MAN-cats)", multi: "PWM Fläktstyrning (Vcc=24V): 0% = 0.3V | 50% = 11.6V | 99% = 22.2V", desc: "Vanliga felkoder: E1=Underspänning, E5/6=Innegivare, E21/22=Utblåsgivare frontbox, E30/32=Lågtryck AC-kompressor, E31/33=Högtryck AC, E35–39=Vattenventiler.", tip: "Prick på displayen vid utgångstest (-07-) betyder elfel/avbrott på just den ventilen eller reläet." },
 
-    // CHASSI & 3 AXLAR
-    { icon: "axle", zone: "chassis", cat: "3-Axel (RAS)", name: "RAS-Styrning (Bakaxelstyrning)", loc: "3:e axeln (löpaxeln längst bak)", multi: "Matning = 24 V DC | Vinkelgivare = 0.5–4.5 V | Centreringsventil = 20–35 Ω", desc: "Elektrohydrauliskt system som styr 3:e axeln i kurvor för minskad svängradie på 15m-bussen.", tip: "Vid fel på RAS låses axeln i mittläge. Kontrollera vinkelgivare och hydraulnivå." },
-    { icon: "cylinder", zone: "chassis", cat: "Axlar & Luft", name: "Lufttork (APM / Air Processing)", loc: "Chassi före drivaxeln / vänster sida", multi: "Systemtryck = 10–12.5 bar | Värmeelement R = 5–15 Ω (24 V)", desc: "Torkar tryckluften och fördelar trycket till bromskretsar och luftfjädring.", tip: "Byt torkpatron regelbundet för att förhindra frysning i ventiler vintertid." },
-    { icon: "airbag", zone: "chassis", cat: "Axlar & Luft", name: "ECAS-Nivåventiler & Luftbälgar", loc: "Vid samtliga 3 axlar (6-8 luftbälgar)", multi: "Nivågivare Ω = 80–160 Ω | Magnetventiler = 25–45 Ω", desc: "Sköter bussens körhöjd och nigning (Kneeling) vid hållplatser.", tip: "Kontrollera nivåstagen (länkarmarna) på ECAS-givarna om bussen lutar." },
-    { icon: "axle", zone: "chassis", cat: "Drivlina", name: "Automatväxellåda (ZF EcoLife / Voith)", loc: "Mellan motor E2876 och drivaxeln (2:a axeln)", multi: "Matning = 24 V DC | Varvtalsgivare Ω = 800–1500 Ω", desc: "Överför kraften med inbyggd retarder för mjuk inbromsning.", tip: "Kontrollera oljenivå och växellådskylare." },
+    // ================= CNG TAKET =================
+    { icon: "tank", zone: "cng", cat: "CNG-Gas", name: "CNG-Gastankar & Tankventiler (ECE-R110)", loc: "Taket under takkåpan (4 eller 5 tankar, 1260–1875 liter)", multi: "Max arbetstryck = 200 bar | Magnetventil R = 15–30 Ω | Matning = 24 V DC", desc: "Komposit- eller ståltankar med elektriska magnetventiler och termiska PRD-säkerhetsventiler (löser ut vid ca 110°C).", tip: "Påfyllning sker via NGV1/NGV2 på höger sida (1200 L tar ca 5–6 min med NGV2). Kontrollera högtrycksfilter." },
 
-    // DÖRRAR & KAROSS
-    { icon: "door", zone: "doors", cat: "Dörrar", name: "Dörrmotorer / Luftcylindrar", loc: "Ovanför dörrbladen i takboxen", multi: "Dörrventiler Ω = 20–40 Ω | Matning = 24 V DC | Lufttryck = 6–8 bar", desc: "Öppnar och stänger dörr 1, 2 och 3 (tryckluft eller eldrivna).", tip: "Justera ändlägesgivare och dämpning om dörren slår hårt." },
-    { icon: "sensor", zone: "doors", cat: "Dörrar", name: "Klämskydd & Fotoceller", loc: "Dörrkanter och insteg", multi: "Fotocell matning = 24 V DC | Tryckvakt = 0 Ω (sluten vid kläm)", desc: "Förhindrar att passagerare kläms och öppnar dörren automatiskt vid motstånd.", tip: "Rengör fotoceller och kontrollera luftslangen i gummilisten." },
-    { icon: "door", zone: "doors", cat: "Kaross", name: "Rullstolsramp (Manuell/El)", loc: "Vid mittdörren (Dörr 2)", multi: "Mikrobrytare infälld = 0 Ω (sluten) | Utfälld = OL", desc: "Fälls ut för rullstol/barnvagn och har säkerhetsbrytare kopplad till hållplatsbroms.", tip: "Bussen kan inte köra om rampens mikrobrytare indikerar att den är utfälld." },
+    // ================= CHASSI & 3 AXLAR =================
+    { icon: "axle", zone: "chassis", cat: "3-Axel (RAS)", name: "RAS-Styrning (Bakaxelstyrning på 3:e axeln)", loc: "3:e axeln (löpaxeln längst bak på 15m A44)", multi: "Matning = 24 V DC | Vinkelgivare = 0.5–4.5 V | Centreringsventil = 20–35 Ω", desc: "Elektrohydraulisk styrning av 3:e axeln. Vid backning spärras axeln i mittläge (vänta ca 5 sek efter ilagd back).", tip: "Vid fel på RAS låses axeln rakt fram. Kontrollera oljenivå i styrhydrauliken och vinkelgivaren." },
+    { icon: "cylinder", zone: "chassis", cat: "EAM & Luft", name: "EAM (Electronic Air Management) & Lufttork", loc: "Chassi vänster sida framför bakaxeln", multi: "Systemtryck = 10–12.5 bar | Patron: MAN 81.52155-0044 (M41x1.5)", desc: "Kombinerar lufttork, tryckregulator och fyrkretsskyddsventil i en elektroniskt styrd enhet för 6 luftkretsar.", tip: "OBS! Nya EAM-patronen (81.52155-0044) har M41x1.5-gänga och är inte bakåtkompatibel med äldre." },
+    { icon: "airbag", zone: "chassis", cat: "Axlar & Luft", name: "ECAS-Nivåventiler & Luftbälgar", loc: "Vid samtliga 3 axlar (6–8 luftbälgar)", multi: "Nivågivare R = 80–160 Ω | Magnetventiler = 25–45 Ω", desc: "Sköter bussens körhöjd och nigning (Kneeling). Reglerar upp till 10 min efter att tändningen slagits av.", tip: "VIKTIGT: Stäng alltid av huvudbatteribrytaren före hjulbyte/lyft så ECAS inte justerar höjden på domkraften!" },
+    { icon: "axle", zone: "chassis", cat: "Drivlina", name: "Automatväxellåda (ZF EcoLife / Voith) & Retarder", loc: "Mellan motor och drivaxeln (2:a axeln)", multi: "Matning = 24 V DC | Varvtalsgivare R = 800–1500 Ω", desc: "Automatväxellåda med integrerad retarder i EBS-bromssystemet.", tip: "Stäng av retarder/BrakeMatic vid halt vinterväglag för att undvika sladd på drivaxeln." },
 
-    // FRONT & FÖRARPLATS
-    { icon: "el", zone: "front", cat: "Front/El", name: "Huvudcentral El (ZBR2 / FFR)", loc: "Bakom lucka vid förarplats / frontlucka", multi: "Kl.30 = 24 V DC | Kl.15 = 24 V DC | CAN-resistans = 60 Ω", desc: "Bussens centraldator (ZBR2) och fordonsdator (FFR) samt säkringar och reläer.", tip: "Här finns diagnosuttaget (OBD) för MAN-cats." },
-    { icon: "sensor", zone: "front", cat: "Front/El", name: "Gasläckagevarnare (Gassensorer)", loc: "I taket, motorrummet och vid tankar", multi: "Matning = 24 V DC | Larm vid > 10-20% LEL (Metan)", desc: "Varnar föraren med röd lampa och ljudsignal om gasläckage uppstår.", tip: "Sensorelementen har begränsad livslängd och byts enligt serviceplan." },
-    { icon: "el", zone: "front", cat: "Front/El", name: "24V Huvudbatterier & Huvudströmbrytare", loc: "Batterilåda vänster sida fram/mitten", multi: "Vilospänning = 25.2–25.6 V | Generatorladdning = 27.5–28.5 V", desc: "Två 12V-batterier seriekopplade för 24V systemspänning.", tip: "Vänta alltid ca 2 minuter efter tändning av innan huvudbrytaren slås av." }
+    // ================= DÖRRAR & KAROSS =================
+    { icon: "door", zone: "doors", cat: "Dörrar", name: "Dörrsystem (OSD-p / ISD-p / SSD-e) & Nödkranar", loc: "Ovanför dörr 1, 2 och 3 i takboxen", multi: "Dörrventiler R = 20–40 Ω | Matning = 24 V DC | Lufttryck = 6–8 bar", desc: "Pneumatiska eller elektrohydrauliska dörrar. Vid öppning aktiveras hållplatsbroms (HSB) under 3 km/h.", tip: "Om en dörrkran (Nothahn) vridits: återställ kranen, slå av/på tändningen och tryck på dörrknappen för att återställa." },
+    { icon: "sensor", zone: "doors", cat: "Dörrar", name: "Klämskydd (Reversering) & Rullstolsramp", loc: "Dörrkanter och vid mittdörren (Dörr 2)", multi: "Rampbrytare infälld = 0 Ω (sluten) | Utfälld = OL", desc: "Öppnar dörren automatiskt vid motstånd. Rampen har säkerhetsbrytare som blockerar körning när den är utfälld.", tip: "Bussen kan inte köra om rampens mikrobrytare är defekt eller om dörrens gummilist är klämd." },
+
+    // ================= FRONT & FÖRARPLATS =================
+    { icon: "el", zone: "front", cat: "Front/El", name: "Elcentraler (Hauptschalttafel, ZBR2, FFR & MUX)", loc: "1. Kofferraum höger fram | 2. Vid batterier höger bak | 3. Bakom bakre sätesrad (RAS)", multi: "Kl.30 = 24 V DC | Kl.15 = 24 V DC | CAN-buss = 60 Ω | Brytare stänger av efter 72h", desc: "Bussens centraldatorer (ZBR2/FFR), säkringar och MUX-noder för TEPS-elsystemet.", tip: "Vänta alltid minst 2–3 minuter efter tändning av innan mekaniska batteribrytaren slås av (pga efterlopp/CNG)." },
+    { icon: "sensor", zone: "front", cat: "Front/El", name: "Gasläckagevarnare (Gassensorer)", loc: "I taket, motorrummet och vid tankar", multi: "Matning = 24 V DC | Larm vid > 10–20% LEL (Metan)", desc: "Varnar föraren med röd lampa och ljudsignal vid gasläckage.", tip: "Sensorelementen byts enligt fast serviceintervall." }
   ];
 
   var customParts = [];
@@ -369,6 +394,7 @@
       broms: svgIcons.disc,
       cng: svgIcons.tank,
       engine: svgIcons.engine,
+      hvac: svgIcons.hvac,
       chassis: svgIcons.axle,
       doors: svgIcons.door,
       front: svgIcons.el
@@ -387,7 +413,7 @@
     var activeChip = document.getElementById("chip-" + zone);
     if (activeChip) activeChip.classList.add("active");
 
-    var busBtns = document.querySelectorAll(".bus-roof-btn, .bus-zone-btn, .bus-chassis-btn");
+    var busBtns = document.querySelectorAll(".bus-roof-btn, .bus-ac-btn, .bus-zone-btn, .bus-chassis-btn");
     for (var j = 0; j < busBtns.length; j++) {
       busBtns[j].classList.remove("active-zone");
     }
@@ -470,7 +496,7 @@
     var multiEl = document.getElementById("det_multi");
     if (p.multi) {
       multiEl.style.display = "block";
-      multiEl.innerText = "⚡ Mätvärden: " + p.multi;
+      multiEl.innerText = "⚡ Mätvärden:\n" + p.multi;
     } else {
       multiEl.style.display = "none";
     }
@@ -513,7 +539,8 @@
 
     var catNames = {
       broms: "Broms",
-      engine: "Motor E2876",
+      engine: "Motor",
+      hvac: "Värme/AC",
       cng: "CNG-Gas",
       chassis: "Axlar & Luft",
       doors: "Dörrar",
