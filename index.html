@@ -126,7 +126,7 @@
       <button type="button" class="chip" id="chip-front" onclick="selectZone('front', 'Front/El')">Front/El</button>
     </div>
 
-    <input type="text" id="search_box" placeholder="Sök del eller felkod (t.ex. SPN 102, vattenpump, laddtryckgivare)..." oninput="renderParts()" />
+    <input type="text" id="search_box" placeholder="Sök del eller felkod (t.ex. SPN 102, NOx, AdBlue, ECAS, vattenpump)..." oninput="renderParts()" />
     <button type="button" class="btn btn-dark" onclick="openAddModal()">+ Lägg till egen del / felkod</button>
   </div>
 
@@ -196,15 +196,24 @@
   };
 
   var defaultParts = [
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 102 / SPN 3082 - Laddtryck (Laddtryckgivare)", loc: "Motorstyrdon EDC / EGC4 (Insugningsrör)", multi: "Matning = 5 V DC | Tomgång = 1.0–1.3 V | Fullast = 3.5–4.5 V", desc: "Avvikelse i laddtryck. Beror ofta på defekt laddtryckgivare, läckage i intercooler-slang eller kärvande wastegate.", tip: "Kontrollera 5V-matning och jord på givaren samt provtryck laddluftsystemet." },
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 110 - Kylvätsketemperatur för hög", loc: "Motorstyrdon EDC / EGC4 (Termostathus)", multi: "NTC-givare: 20°C = ca 2.5 kΩ | 80°C = ca 320 Ω | 100°C = ca 180 Ω", desc: "Kylvätsketemperaturen överstiger gränsvärdet (> 98–103°C) eller givarsignal saknas.", tip: "Kontrollera kylvätskenivå, hydrostatisk fläkt (proportionalventil) och blås rent kylaren." },
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 111 - Kylvätskenivå för låg (Nivågivare)", loc: "ZBR2 Centraldator (Expansionskärl)", multi: "Nivå OK = sluten krets (0 Ω) | Låg nivå = öppen krets (OL)", desc: "Varnar för låg kylvätskenivå i expansionskärlet.", tip: "Om nivån är full men larmet lyser: kontrollera magnetflottören inuti expansionskärlet." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 94 - Bränsletryck (Lågtryck) för lågt", loc: "EDC Motorstyrdon (Bränslefilter / Förfilter)", multi: "Matning = 5 V DC | Arbetstryck lågtryck = 5–7 bar", desc: "Lågt bränsletryck före högtryckspumpen. Beror oftast på igensatt bränslefilter eller luft i systemet.", tip: "Byt bränslefilter och förfilter med vattenavskiljare samt lufta med handpumpen." },
     { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 100 - Oljetryck motor för lågt", loc: "Motorstyrdon EDC / EGC4 (Oljefilterhus)", multi: "Matning = 5 V DC | Tomgång > 1.2 bar | Varvtal > 3.5 bar", desc: "Kritiskt larm för lågt motoroljetryck eller defekt oljetryckgivare.", tip: "Stanna motorn omedelbart och kontrollera oljenivå med oljestickan." },
-    { icon: "spn", zone: "spn", cat: "Felkod CNG", name: "SPN 3004 / 3050 - Gasrailtryck & Misständning (CNG)", loc: "Motorstyrdon EGC4 / ME7 (Gasrail & Tändning)", multi: "Gasrail arbetstryck = 7–8 bar | Gasinjektor R = 1.5–3.0 Ω", desc: "För lågt gastryck i railen eller misständning på en eller flera cylindrar.", tip: "Kontrollera att alla tankventiler på taket öppnar (24V), byt CNG-filter och kontrollera tändspolar." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 102 / SPN 3082 - Laddtryck (Laddtryckgivare)", loc: "Motorstyrdon EDC / EGC4 (Insugningsrör)", multi: "Matning = 5 V DC | Tomgång = 1.0–1.3 V | Fullast = 3.5–4.5 V", desc: "Avvikelse i laddtryck. Beror ofta på defekt laddtryckgivare, läckage i intercooler-slang eller wastegate.", tip: "Kontrollera 5V-matning och jord på givaren samt provtryck laddluftsystemet." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 105 - Laddlufttemperatur för hög", loc: "EDC / EGC4 (Insugningsrör efter intercooler)", multi: "NTC-givare: 20°C = ca 2.5 kΩ | 60°C = ca 600 Ω", desc: "Laddluften efter intercoolern är för varm eller givarsignal felaktig.", tip: "Blås rent laddluftkylaren (intercooler) från smuts och löv." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 110 - Kylvätsketemperatur för hög", loc: "Motorstyrdon EDC / EGC4 (Termostathus)", multi: "NTC-givare: 20°C = ca 2.5 kΩ | 80°C = ca 320 Ω | 100°C = ca 180 Ω", desc: "Kylvätsketemperaturen överstiger gränsvärdet (> 98–103°C) eller givarsignal saknas.", tip: "Kontrollera kylvätskenivå, hydrostatisk fläkt och blås rent kylaren." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 111 - Kylvätskenivå för låg (Nivågivare)", loc: "ZBR2 Centraldator (Expansionskärl)", multi: "Nivå OK = sluten krets (0 Ω) | Låg nivå = öppen krets (OL)", desc: "Varnar för låg kylvätskenivå i expansionskärlet.", tip: "Om nivån är full men larmet lyser: kontrollera magnetflottören inuti kärlet." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 157 / SPN 3004 - Railtryck (Diesel / Gasrail)", loc: "EDC / EGC4 (Common Rail / Gasrail)", multi: "CNG Rail = 7–8 bar | D1556 Common Rail = upp till 2500 bar", desc: "Avvikelse mellan bör- och är-värde för railtryck.", tip: "På CNG: kontrollera tankventiler och CNG-filter. På Diesel: kontrollera överströmningsventil." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 190 - Motorvarvtal / Vevaxelgivare", loc: "EDC / EGC4 (Svänghjulskåpa & Kamaxel)", multi: "Induktiv givare R = 800–1100 Ω | AC vid start > 0.5 V~", desc: "Signalfel från vevaxelgivare eller kamaxelgivare. Motorn kan bli svårstartad eller stanna.", tip: "Kontrollera luftgap, metallspån på givarspetsen och kablage." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 651–656 - Injektor Cylinder 1 till 6", loc: "EDC / EGC4 (Ventilkåpa / Insug)", multi: "CNG injektor R = 1.5–3.0 Ω | Diesel piezo: ej ohm-mät med vanlig multimeter", desc: "Elfel, kortslutning eller avbrott på angiven cylinderinjektor (651=Cyl 1 ... 656=Cyl 6).", tip: "Kontrollera kontaktstycken under ventilkåpan och gasinjektorernas kablage." },
+    { icon: "spn", zone: "spn", cat: "Felkod CNG", name: "SPN 3050 - Misständning CNG-motor", loc: "EGC4 / ME7 (Tändspolar & Tändstift)", multi: "Tändspole primär R = 0.5–1.5 Ω | Elektrodavstånd = 0.35 mm", desc: "Misständning detekterad på en eller flera cylindrar i gasmotorn.", tip: "Kontrollera tändstift, tändhattar (fukt/överslag) och gasinjektorer." },
+    { icon: "spn", zone: "spn", cat: "Felkod Motor", name: "SPN 3009 / 3088 - EGR-ventil & Turbotryckreglering", loc: "EDC / EGC4 (EGR-ställdon & Wastegate)", multi: "Matning = 24 V DC | Lägesgivare = 0.5–4.5 V", desc: "Kärvande EGR-ventil eller reglerventil för laddtryck.", tip: "Kontrollera tryckluft/vakuumslangar till turbons ställdon och elkontakter." },
+    { icon: "spn", zone: "spn", cat: "Felkod SCR/DPF", name: "SPN 3216 / 3226 - NOx-givare före/efter katalysator", loc: "Avgassystem / SCR-styrdon", multi: "Matning = 24 V DC | CAN-buss = 60 Ω", desc: "Fel på NOx-sensor före (3216) eller efter (3226) SCR-katalysatorn.", tip: "Kontrollera 24V-säkring till NOx-givare och rengör givarhuvudet från sot." },
+    { icon: "spn", zone: "spn", cat: "Felkod SCR/DPF", name: "SPN 3251 / 3361 / 1761 - DPF & AdBlue-system", loc: "Avgassystem & AdBlue-tank", multi: "AdBlue-pump tryck = 5–9 bar | DPF differenstryck < 150 mbar", desc: "3251=Igensatt partikelfilter (DPF), 3361=AdBlue doseringsventil, 1761=AdBlue nivå/kvalitet.", tip: "Kontrollera AdBlue-filter, urea-kristaller vid doseraren och utför DPF-regenerering." },
     { icon: "spn", zone: "spn", cat: "Felkod Broms", name: "SPN 789–794 - ABS-givare hjul 1 till 6 (EBS)", loc: "EBS-styrdon (Hjulnav fram, drivaxel & 3:e axel)", multi: "R = 900–1800 Ω | AC vid hjulsnurr > 0.2 V~ | Jord = OL", desc: "Avbrott, kortslutning eller fel luftgap vid polhjulet på angivet hjul.", tip: "Mät resistans vid EBS-modulatorn och tryck in ABS-givaren helt mot polhjulet." },
     { icon: "spn", zone: "spn", cat: "Felkod Broms", name: "SPN 1045 / 1068 - Bromsbeläggslitage & EBS-tryck", loc: "EBS-styrdon (Axelmodulatorer)", multi: "Belägg min-tjocklek: 2–3 mm | Slitagegivare = 0.5–4.5 V", desc: "Varning för slitna bromsbelägg eller obalans i bromstryck mellan vänster och höger sida.", tip: "Kontrollera att bromsoket löper lätt på glidpinnarna och mät slitagegivaren." },
     { icon: "spn", zone: "spn", cat: "Felkod Luft", name: "SPN 1086 / 1087 - Krets 1 & Krets 2 Lufttryck lågt", loc: "EAM / ZBR2 (Tryckgivare lufttankar)", multi: "Arbetstryck = 10.0–12.5 bar | Varning < 6.5 bar", desc: "För lågt lufttryck i färdbromskrets 1 (bak) eller krets 2 (fram).", tip: "Lyssna efter luftläckage vid EAM-lufttorken, luftbälgar och bromscylindrar." },
-    { icon: "spn", zone: "spn", cat: "Felkod RAS", name: "SPN 520200+ - RAS Bakaxelstyrning fel (3:e axel)", loc: "RAS-styrdon (Bakom bakre sätesrad / 3:e axel)", multi: "Matning = 24 V DC | Vinkelgivare = 0.5–4.5 V", desc: "Fel i styrvinkelgivare eller hydraultryck på 3:e axeln. Axeln låses i mittläge.", tip: "Kontrollera hydrauloljenivån i RAS-behållaren och elkontakterna vid 3:e axelns vinkelgivare." },
+    { icon: "spn", zone: "spn", cat: "Felkod ECAS/RAS", name: "SPN 520192 / 520200 - ECAS Nivågivare & RAS-styrning", loc: "ECAS / RAS-styrdon", multi: "ECAS givare R = 80–160 Ω | RAS vinkelgivare = 0.5–4.5 V", desc: "Fel på luftfjädringens höjdgivare (520192) eller bakaxelstyrning 3:e axel (520200+).", tip: "Kontrollera länkarmar på nivågivarna och hydrauloljenivå i RAS-behållaren." },
+    { icon: "spn", zone: "spn", cat: "Felkod El", name: "SPN 168 / SPN 639 - Batterispänning & CAN-buss fel", loc: "ZBR2 / FFR / Växellåda", multi: "Batteri normal = 24–28.5 V | CAN-buss resistans (avstängd) = 60 Ω", desc: "168=Underspänning (<21V) eller överspänning (>30V). 639=Kommunikationsfel på CAN-buss.", tip: "Mät generatorladdning och kontrollera 120 Ω termineringsmotstånd i CAN-nätet." },
 
     { icon: "kyl", zone: "kyl", cat: "Kylsystem", name: "Kylare & Laddluftkylare (Kylpaket)", loc: "Vänster sida i motorrummet bak (svängbar kylram)", multi: "Driftstemp = 85–95 °C | Öppningstemp termostat = ca 83 °C", desc: "Huvudkylare för kylvätska samt intercooler för laddluft. Gasmotorer avger hög värme.", tip: "Blås rent kylcellerna inifrån och ut med tryckluft regelbundet." },
     { icon: "kyl", zone: "kyl", cat: "Kylsystem", name: "Expansionskärl & Nivågivare (Kylvätska)", loc: "Övre delen av motorrummet bak (med trycklock)", multi: "Systemtryck (lock) = 0.7–1.0 bar | Nivågivare = 0 Ω (sluten)", desc: "Utjämnar kylvätskans volym vid värme och övervakar vätskenivån via flottörgivare.", tip: "Byt trycklocket om bussen trycker ur sig kylvätska utan att koka." },
@@ -241,7 +250,7 @@
 
     { icon: "axle", zone: "chassis", cat: "3-Axel (RAS)", name: "RAS-Styrning (Bakaxelstyrning på 3:e axeln)", loc: "3:e axeln (löpaxeln längst bak på 15m A44)", multi: "Matning = 24 V DC | Vinkelgivare = 0.5–4.5 V | Centreringsventil = 20–35 Ω", desc: "Elektrohydraulisk styrning av 3:e axeln. Spärras i mittläge vid backning.", tip: "Kontrollera hydrauloljenivå och vinkelgivare vid RAS-fel." },
     { icon: "cylinder", zone: "chassis", cat: "EAM & Luft", name: "EAM (Electronic Air Management) & Lufttork", loc: "Chassi vänster sida framför bakaxeln", multi: "Systemtryck = 10–12.5 bar | Patron: MAN 81.52155-0044 (M41x1.5)", desc: "Elektroniskt styrd lufttork och fyrkretsskyddsventil för 6 luftkretsar.", tip: "Nya EAM-patronen (81.52155-0044) har M41x1.5-gänga." },
-    { icon: "airbag", zone: "chassis", cat: "Axlar & Luft", name: "ECAS-Nivåventiler & Luftbälgar", loc: "Vid samtliga 3 axlar (6–8 luftbälgar)", multi: "Nivågivare R = 80–160 Ω | Magnetventiler = 25–45 Ω", desc: "Sköter bussens körhöjd och nigning (Kneeling).", tip: "Stäng alltid av huvudbatteribrytaren före hjulbyte/lyft!" },
+    { icon: "airbag", zone: "chassis", cat: "Axlar & Luft", name: "ECAS-Nivåventiler & Luftbälgar", loc: "Vid samtliga 3 axlar (6–8 luftbälgar)", multi: "Nivågivare R = 80–160 Ω | Magnetventiler = 25–45 Ω", desc: "Sköter bussens körhöjd och nigning (Kneeling) vid hållplatser.", tip: "Stäng alltid av huvudbatteribrytaren före hjulbyte/lyft!" },
     { icon: "axle", zone: "chassis", cat: "Drivlina", name: "Automatväxellåda (ZF EcoLife / Voith) & Retarder", loc: "Mellan motor och drivaxeln (2:a axeln)", multi: "Matning = 24 V DC | Varvtalsgivare R = 800–1500 Ω", desc: "Automatväxellåda med integrerad retarder.", tip: "Kontrollera oljenivå och växellådskylare." },
 
     { icon: "door", zone: "doors", cat: "Dörrar", name: "Dörrsystem (OSD-p / ISD-p / SSD-e) & Nödkranar", loc: "Ovanför dörr 1, 2 och 3 i takboxen", multi: "Dörrventiler R = 20–40 Ω | Matning = 24 V DC | Lufttryck = 6–8 bar", desc: "Pneumatiska eller eldrivna dörrar med hållplatsbroms (HSB).", tip: "Återställ nödkran, slå av/på tändning och tryck dörrknapp vid låst dörr." },
@@ -252,87 +261,49 @@
   ];
 
   var customParts = [];
-  try {
-    customParts = JSON.parse(localStorage.getItem("man_a44_custom_parts") || "[]");
-  } catch (e) {
-    customParts = [];
-  }
-
+  try { customParts = JSON.parse(localStorage.getItem("man_a44_custom_parts") || "[]"); } catch (e) { customParts = []; }
   var activeZone = "all";
   var currentRenderedList = [];
 
   function getIconForPart(p) {
     if (p.icon && svgIcons[p.icon]) return svgIcons[p.icon];
-    var zoneFallback = {
-      spn: svgIcons.spn,
-      kyl: svgIcons.kyl,
-      broms: svgIcons.disc,
-      cng: svgIcons.tank,
-      engine: svgIcons.engine,
-      hvac: svgIcons.hvac,
-      chassis: svgIcons.axle,
-      doors: svgIcons.door,
-      front: svgIcons.el
-    };
-    return zoneFallback[p.zone] || svgIcons.engine;
+    var zf = { spn: svgIcons.spn, kyl: svgIcons.kyl, broms: svgIcons.disc, cng: svgIcons.tank, engine: svgIcons.engine, hvac: svgIcons.hvac, chassis: svgIcons.axle, doors: svgIcons.door, front: svgIcons.el };
+    return zf[p.zone] || svgIcons.engine;
   }
 
   function selectZone(zone, label) {
     activeZone = zone;
     document.getElementById("selected_zone_text").innerText = label;
-
     var chips = document.querySelectorAll(".chip");
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].classList.remove("active");
-    }
-    var activeChip = document.getElementById("chip-" + zone);
-    if (activeChip) activeChip.classList.add("active");
-
-    var busBtns = document.querySelectorAll(".bus-roof-btn, .bus-ac-btn, .bus-zone-btn, .bus-chassis-btn");
-    for (var j = 0; j < busBtns.length; j++) {
-      busBtns[j].classList.remove("active-zone");
-    }
+    for (var i = 0; i < chips.length; i++) chips[i].classList.remove("active");
+    var ac = document.getElementById("chip-" + zone);
+    if (ac) ac.classList.add("active");
+    var bb = document.querySelectorAll(".bus-roof-btn, .bus-ac-btn, .bus-zone-btn, .bus-chassis-btn");
+    for (var j = 0; j < bb.length; j++) bb[j].classList.remove("active-zone");
     if (zone === "chassis_all" || zone === "chassis" || zone === "broms") {
-      var chEl = document.getElementById("btn-zone-chassis_all");
-      if (chEl) chEl.classList.add("active-zone");
+      var ch = document.getElementById("btn-zone-chassis_all");
+      if (ch) ch.classList.add("active-zone");
     } else if (zone === "engine_all" || zone === "engine" || zone === "kyl") {
-      var engEl = document.getElementById("btn-zone-engine_all");
-      if (engEl) engEl.classList.add("active-zone");
+      var en = document.getElementById("btn-zone-engine_all");
+      if (en) en.classList.add("active-zone");
     } else if (zone !== "all" && zone !== "spn") {
-      var bEl = document.getElementById("btn-zone-" + zone);
-      if (bEl) bEl.classList.add("active-zone");
+      var bz = document.getElementById("btn-zone-" + zone);
+      if (bz) bz.classList.add("active-zone");
     }
-
     renderParts();
   }
 
   function renderParts() {
     var allParts = customParts.concat(defaultParts);
     document.getElementById("count_all").innerText = allParts.length;
-
     var q = document.getElementById("search_box").value.toLowerCase().trim();
     var container = document.getElementById("parts_list");
     container.innerHTML = "";
 
     currentRenderedList = allParts.filter(function(p) {
-      var matchZone = false;
-      if (activeZone === "all") {
-        matchZone = true;
-      } else if (activeZone === "chassis_all") {
-        matchZone = (p.zone === "chassis" || p.zone === "broms");
-      } else if (activeZone === "engine_all") {
-        matchZone = (p.zone === "engine" || p.zone === "kyl");
-      } else {
-        matchZone = (p.zone === activeZone);
-      }
-
-      var matchQuery = !q ||
-        p.name.toLowerCase().indexOf(q) !== -1 ||
-        p.loc.toLowerCase().indexOf(q) !== -1 ||
-        p.desc.toLowerCase().indexOf(q) !== -1 ||
-        (p.multi && p.multi.toLowerCase().indexOf(q) !== -1) ||
-        (p.tip && p.tip.toLowerCase().indexOf(q) !== -1);
-      return matchZone && matchQuery;
+      var mz = (activeZone === "all") || (activeZone === "chassis_all" && (p.zone === "chassis" || p.zone === "broms")) || (activeZone === "engine_all" && (p.zone === "engine" || p.zone === "kyl")) || (p.zone === activeZone);
+      var mq = !q || p.name.toLowerCase().indexOf(q) !== -1 || p.loc.toLowerCase().indexOf(q) !== -1 || p.desc.toLowerCase().indexOf(q) !== -1 || (p.multi && p.multi.toLowerCase().indexOf(q) !== -1) || (p.tip && p.tip.toLowerCase().indexOf(q) !== -1);
+      return mz && mq;
     });
 
     if (currentRenderedList.length === 0) {
@@ -344,22 +315,16 @@
       var p = currentRenderedList[i];
       var card = document.createElement("div");
       card.className = "part-card";
-      var iconSvg = getIconForPart(p);
       var tipHtml = p.tip ? '<div class="part-tip">🔧 <b>Tips:</b> ' + escapeHtml(p.tip) + '</div>' : '';
-      
       card.innerHTML =
         '<div class="part-main">' +
-          '<div class="part-icon-box">' + iconSvg + '</div>' +
+          '<div class="part-icon-box">' + getIconForPart(p) + '</div>' +
           '<div class="part-content">' +
-            '<div class="part-top">' +
-              '<div class="part-name">' + escapeHtml(p.name) + '</div>' +
-              '<span class="part-cat">' + escapeHtml(p.cat) + '</span>' +
-            '</div>' +
+            '<div class="part-top"><div class="part-name">' + escapeHtml(p.name) + '</div><span class="part-cat">' + escapeHtml(p.cat) + '</span></div>' +
             '<div class="part-loc">📍 ' + escapeHtml(p.loc) + '</div>' +
             '<div class="part-desc">' + escapeHtml(p.desc) + '</div>' +
           '</div>' +
-        '</div>' +
-        tipHtml +
+        '</div>' + tipHtml +
         '<button type="button" class="detail-btn" onclick="openDetailByIndex(' + i + ')">Visa detaljer</button>';
       container.appendChild(card);
     }
@@ -372,37 +337,17 @@
     document.getElementById("det_cat").innerText = p.cat;
     document.getElementById("det_name").innerText = p.name;
     document.getElementById("det_loc").innerText = "📍 Placering: " + p.loc;
-    
-    var multiEl = document.getElementById("det_multi");
-    if (p.multi) {
-      multiEl.style.display = "block";
-      multiEl.innerText = "⚡ Mätvärden:\n" + p.multi;
-    } else {
-      multiEl.style.display = "none";
-    }
-
+    var mEl = document.getElementById("det_multi");
+    if (p.multi) { mEl.style.display = "block"; mEl.innerText = "⚡ Mätvärden:\n" + p.multi; } else { mEl.style.display = "none"; }
     document.getElementById("det_desc").innerText = p.desc;
-    var tipEl = document.getElementById("det_tip");
-    if (p.tip) {
-      tipEl.style.display = "block";
-      tipEl.innerHTML = "🔧 <b>Kontroll &amp; Tips:</b> " + escapeHtml(p.tip);
-    } else {
-      tipEl.style.display = "none";
-    }
+    var tEl = document.getElementById("det_tip");
+    if (p.tip) { tEl.style.display = "block"; tEl.innerHTML = "🔧 <b>Kontroll &amp; Tips:</b> " + escapeHtml(p.tip); } else { tEl.style.display = "none"; }
     document.getElementById("detail_modal").style.display = "flex";
   }
 
-  function closeDetailModal() {
-    document.getElementById("detail_modal").style.display = "none";
-  }
-
-  function openAddModal() {
-    document.getElementById("add_modal").style.display = "flex";
-  }
-
-  function closeAddModal() {
-    document.getElementById("add_modal").style.display = "none";
-  }
+  function closeDetailModal() { document.getElementById("detail_modal").style.display = "none"; }
+  function openAddModal() { document.getElementById("add_modal").style.display = "flex"; }
+  function closeAddModal() { document.getElementById("add_modal").style.display = "none"; }
 
   function saveCustomPart() {
     var name = document.getElementById("new_name").value.trim();
@@ -411,38 +356,10 @@
     var multi = document.getElementById("new_multi").value.trim();
     var desc = document.getElementById("new_desc").value.trim();
     var tip = document.getElementById("new_tip").value.trim();
-
-    if (!name || !loc) {
-      alert("Fyll i minst delens namn och placering!");
-      return;
-    }
-
-    var catNames = {
-      spn: "Felkod SPN",
-      kyl: "Kylsystem",
-      broms: "Broms",
-      engine: "Motor",
-      hvac: "Värme/AC",
-      cng: "CNG-Gas",
-      chassis: "Axlar & Luft",
-      doors: "Dörrar",
-      front: "Front/El"
-    };
-
-    customParts.unshift({
-      zone: zone,
-      cat: catNames[zone] || "Egen",
-      name: name,
-      loc: loc,
-      multi: multi,
-      desc: desc || "Egen anteckning",
-      tip: tip
-    });
-
-    try {
-      localStorage.setItem("man_a44_custom_parts", JSON.stringify(customParts));
-    } catch (e) {}
-
+    if (!name || !loc) { alert("Fyll i minst delens namn och placering!"); return; }
+    var cn = { spn: "Felkod SPN", kyl: "Kylsystem", broms: "Broms", engine: "Motor", hvac: "Värme/AC", cng: "CNG-Gas", chassis: "Axlar & Luft", doors: "Dörrar", front: "Front/El" };
+    customParts.unshift({ zone: zone, cat: cn[zone] || "Egen", name: name, loc: loc, multi: multi, desc: desc || "Egen anteckning", tip: tip });
+    try { localStorage.setItem("man_a44_custom_parts", JSON.stringify(customParts)); } catch (e) {}
     document.getElementById("new_name").value = "";
     document.getElementById("new_loc").value = "";
     document.getElementById("new_multi").value = "";
@@ -454,12 +371,7 @@
 
   function escapeHtml(str) {
     if (!str) return "";
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   renderParts();
