@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAN A44 Verkstad — SPN &amp; FMI Manager</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .title-group h1 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .title-group p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+    .main-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-spn { background: var(--accent); color: #fff; font-size: 1rem; padding: 10px 18px; box-shadow: 0 4px 12px rgba(225,29,72,0.35); }
+    .btn-spn:hover { background: var(--accent-hover); }
+    .btn-add { background: var(--green); color: #fff; }
+    .btn-add:hover { filter: brightness(1.1); }
+    .btn-sec { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-sec:hover { background: var(--card-hover); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .controls {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 14px;
+    }
+    @media (max-width: 600px) { .controls { grid-template-columns: 1fr; } }
+
+    input, select, textarea {
+      width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 20px; font-size: 0.85rem; white-space: nowrap;
+    }
+    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .stats { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .spn-list { display: flex; flex-direction: column; gap: 10px; }
+    .spn-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .spn-card:hover { border-color: #475569; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge-spn { background: rgba(225,29,72,0.2); color: #fda4af; border: 1px solid rgba(225,29,72,0.4); padding: 3px 8px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; }
+    .badge-ecu { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.4); padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 0.8rem; }
+    .badge-art { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.8rem; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: #fff; }
+    .card-tech { font-size: 0.88rem; color: #cbd5e1; background: rgba(15,23,42,0.55); padding: 8px 10px; border-radius: 6px; border-left: 3px solid var(--amber); }
+    .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+      justify-content: center; align-items: center; padding: 16px; z-index: 1000;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; max-width: 520px; padding: 20px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .fmi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .fmi-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .fmi-item strong { color: var(--amber); display: block; margin-bottom: 4px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>🚌 MAN A44 Verkstad — SPN &amp; FMI</h1>
+      <p>WMAA44ZZ0MF015511 / WMAA44ZZ3MF014787 • Sök, lägg till, redigera &amp; ta bort felkoder</p>
+    </div>
+    <div class="main-actions">
+      <button type="button" class="btn-spn" onclick="toggleSpnSection()">⚠️ SPN</button>
+      <button type="button" class="btn-add" onclick="openFormModal()">+ Lägg till SPN</button>
+      <button type="button" class="btn-sec" onclick="exportJson()">⬇️ Exportera</button>
+      <button type="button" class="btn-danger" onclick="resetDatabase()">↺ Återställ</button>
+    </div>
+  </header>
+
+  <main id="spn_workspace">
+    <div class="controls">
+      <input type="text" id="search_input" placeholder="Sök SPN-nummer, ECU (t.ex. EDC, MTS, EBS, ZBR), artikelnummer eller text..." oninput="renderAll()" />
+      <select id="ecu_filter" onchange="renderAll()">
+        <option value="ALL">Alla styrenheter (ECU)</option>
+        <option value="EDC">EDC (Motor)</option>
+        <option value="CNG">CNG (Gas)</option>
+        <option value="MTS">MTS (Dörrar)</option>
+        <option value="ZBR">ZBR / ZBR2 / ZBRO</option>
+        <option value="EBS">EBS (Broms)</option>
+        <option value="ECAS">ECAS (Luftfjädring)</option>
+        <option value="RAS">RAS (3:e axel styrning)</option>
+        <option value="TCU">TCU / ECO2 (Växellåda)</option>
+        <option value="RET">RET / WSK (Retarder)</option>
+        <option value="KSM">KSM / GKR (Klimat)</option>
+        <option value="PTM">PTM / EMOS / FFR</option>
+        <option value="CRT">CRT / HDS (Avgas/SCR)</option>
+      </select>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="tab-spn" onclick="switchView('spn')">SPN-Felkoder (<span id="spn_count">0</span>)</button>
+      <button type="button" class="tab" id="tab-fmi" onclick="switchView('fmi')">FMI-Tabell (Typer av fel)</button>
+    </div>
+
+    <div id="view_spn">
+      <div class="stats">
+        <span id="filter_status">Visar koder</span>
+      </div>
+      <div class="spn-list" id="spn_container"></div>
+    </div>
+
+    <div id="view_fmi" class="hidden">
+      <div class="fmi-grid" id="fmi_container"></div>
+    </div>
+  </main>
+
+  <!-- Modal för Lägg till / Redigera SPN -->
+  <div class="modal-backdrop" id="form_modal">
+    <div class="modal">
+      <h2 id="modal_title">Lägg till ny SPN-kod</h2>
+      <input type="hidden" id="edit_id" />
+      <div class="form-group">
+        <label>SPN-nummer *</label>
+        <input type="number" id="f_spn" placeholder="t.ex. 102" />
+      </div>
+      <div class="form-group">
+        <label>Styrenhet &amp; Kod *</label>
+        <input type="text" id="f_kod" placeholder="t.ex. EDC 00102" />
+      </div>
+      <div class="form-group">
+        <label>Beskrivning / Namn *</label>
+        <input type="text" id="f_namn" placeholder="t.ex. Laddtryck / Laddtryckgivare" />
+      </div>
+      <div class="form-group">
+        <label>MAN Artikelnummer (valfritt)</label>
+        <input type="text" id="f_art" placeholder="t.ex. 51.27421-0232" />
+      </div>
+      <div class="form-group">
+        <label>Mätvärden &amp; Felsökningstips (valfritt)</label>
+        <textarea id="f_tech" rows="3" placeholder="t.ex. 5V DC | Tomgång 1.0-1.3V. Kontrollera kablage."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sec" onclick="closeFormModal()">Avbryt</button>
+        <button type="button" class="btn-add" onclick="saveSpnItem()">💾 Spara</button>
+      </div>
+    </div>
+  </div>
+<script>
+  const RAW_SPN_DATA = `
+1|MTS 00001|Expansionsmodul dorr 2||
+1|ZBR 00001|Datum tid kilometer||
+2|MTS 00002|Expansionsmodul dorr 3||
+2|ZBR 00002|Motorvarvtal||
+3|MTS 00003|Expansionsmodul dorr 4||
+3|ZBR 00003|Oljetryck||
+4|MTS 00004|Expansionsmodul dorr 5||
+4|ZBR 00004|Behallartyck bromskrets 1||
+5|MTS 00005|Motor/dorrventil dorr 1 fram||
+5|ZBR 00005|Behallartyck bromskrets 2||
+6|MTS 00006|Motor/dorrventil dorr 1 bak||
+6|ZBR 00006|Bromstryck bromskrets 1||
+7|MTS 00007|Motor/dorrventil dorr 2 fram||
+7|ZBR 00007|Bromstryck bromskrets 2||
+8|MTS 00008|Motor/dorrventil dorr 2 bak||
+8|ZBR 00008|Gaspedallage||
+9|MTS 00009|Motor/dorrventil dorr 3 fram||
+9|ZBR 00009|Forvald vaxel||
+10|MTS 00010|Motor/dorrventil dorr 3 bak||
+10|ZBR 00010|Ilagd vaxel||
+11|MTS 00011|Motor/dorrventil dorr 4 fram||
+11|ZBR 00011|Kylvatsketemperatur||
+12|MTS 00012|Motor/dorrventil dorr 4 bak||
+12|ZBR 00012|Tankniva||
+13|MTS 00013|Motor/dorrventil dorr 5 fram||
+14|MTS 00014|Motor/dorrventil dorr 5 bak||
+15|MTS 00015|Instegsbelysning dorr 1||
+15|ZBR 00015|Bordspanning||
+16|MTS 00016|Instegsbelysning dorr 2||
+17|MTS 00017|Instegsbelysning dorr 3||
+18|MTS 00018|Instegsbelysning dorr 4||
+19|MTS 00019|Instegsbelysning dorr 5||
+20|MTS 00020|Dorrstangningsvarning dorr 1||
+21|MTS 00021|Dorrstangningsvarning dorr 2||
+22|MTS 00022|Dorrstangningsvarning dorr 3||
+23|MTS 00023|Dorrstangningsvarning dorr 4||
+24|MTS 00024|Dorrstangningsvarning dorr 5||
+25|MTS 00025|Rampaktivering dorr 1||
+26|MTS 00026|Rampaktivering dorr 2||
+27|MTS 00027|Rampaktivering dorr 3||
+28|MTS 00028|Rampaktivering dorr 4||
+29|MTS 00029|Rampaktivering dorr 5||
+30|MTS 00030|Stoppbegaran display dorr 1||
+31|MTS 00031|Stoppbegaran display dorr 2||
+32|MTS 00032|Stoppbegaran display dorr 3||
+32|ZBR 00032|Splitlage||
+33|MTS 00033|Stoppbegaran display dorr 4||
+33|ZBR 00033|Kopplingsvaggivare||
+34|MTS 00034|Stoppbegaran display dorr 5||
+35|MTS 00035|Dorrfri display dorr 1||
+36|MTS 00036|Dorrfri display dorr 2||
+37|MTS 00037|Dorrfri display dorr 3||
+38|MTS 00038|Dorrfri display dorr 4||
+38|ZBR 00038|Bransleniva 2||
+39|MTS 00039|Dorrfri display dorr 5||
+40|MTS 00040|Verkstadskontakt dorr 1||
+41|MTS 00041|Verkstadskontakt dorr 2||
+42|MTS 00042|Verkstadskontakt dorr 3||
+43|MTS 00043|Verkstadskontakt dorr 4||
+44|MTS 00044|Verkstadskontakt dorr 5||
+45|MTS 00045|Tryckaxel dorr 1||
+46|EMOS 00046|Farthallare borvarde hastighet||
+46|MTS 00046|Tryckaxel dorr 2||
+47|MTS 00047|Tryckaxel dorr 3||
+48|MTS 00048|Tryckaxel dorr 4||
+49|MTS 00049|Tryckaxel dorr 5||
+50|MTS 00050|Stoppknapp dorr 1||
+51|CNG 00051|Gasspjall|51.09411-6034|Spjall lagesgivare = 0.5-4.5 V. Rengor gasspjall vid ojamn tomgang.
+51|MTS 00051|Stoppknapp dorr 2||
+52|MTS 00052|Stoppknapp dorr 3||
+53|MTS 00053|Stoppknapp dorr 4||
+54|MTS 00054|Stoppknapp dorr 5||
+55|MTS 00055|Barnvagnsknapp dorr 1||
+56|MTS 00056|Barnvagnsknapp dorr 2||
+57|MTS 00057|Barnvagnsknapp dorr 3||
+58|MTS 00058|Barnvagnsknapp dorr 4||
+59|MTS 00059|Barnvagnsknapp dorr 5||
+60|MTS 00060|Granslageskontakt STANGD dorr 1 fram||
+61|MTS 00061|Granslageskontakt STANGD dorr 1 bak||
+62|MTS 00062|Granslageskontakt STANGD dorr 2 fram||
+63|MTS 00063|Granslageskontakt STANGD dorr 2 bak||
+64|MTS 00064|Granslageskontakt STANGD dorr 3 fram||
+65|MTS 00065|Granslageskontakt STANGD dorr 3 bak||
+66|MTS 00066|Granslageskontakt STANGD dorr 4 fram||
+67|MTS 00067|Granslageskontakt STANGD dorr 4 bak||
+68|MTS 00068|Granslageskontakt STANGD dorr 5 fram||
+69|MTS 00069|Granslageskontakt STANGD dorr 5 bak||
+70|MTS 00070|Tryckovervakning dorr 1||
+70|ZBR2 00070|Parkeringsbroms signal saknas||
+71|MTS 00071|Tryckovervakning dorr 2||
+72|MTS 00072|Tryckovervakning dorr 3||
+73|MTS 00073|Tryckovervakning dorr 4||
+74|MTS 00074|Tryckovervakning dorr 5||
+74|ZBR 00074|Lampa hastighetsbegransning||
+75|MTS 00075|Referensspanning dorrsensorer dorr 1||
+75|ZBR 00075|Styraxeltemperatur||
+76|MTS 00076|Referensspanning dorrsensorer dorr 2||
+77|MTS 00077|Referensspanning dorrsensorer dorr 3||
+78|MTS 00078|Referensspanning dorrsensorer dorr 4||
+79|MTS 00079|Referensspanning dorrsensorer dorr 5||
+80|MTS 00080|Dorrsensor dorr 1 fram|88.25907-6025|5V matning | 0.5V stangd - 4.5V oppen. Gor andlagesinlarning vid byte.
+81|EDC 00081|Differenstryck DPF|51.27421-0238|Kontrollera tryckslangar till DPF.
+81|MTS 00081|Dorrsensor dorr 1 bak|88.25907-6025|5V matning | 0.5V stangd - 4.5V oppen.
+82|MTS 00082|Dorrsensor dorr 2 fram|88.25907-6025|5V matning | 0.5V stangd - 4.5V oppen.
+83|MTS 00083|Dorrsensor dorr 2 bak|88.25907-6025|5V matning | 0.5V stangd - 4.5V oppen.
+84|EDC 00084|Hjulbaserad fordonshastighet||
+84|MTS 00084|Dorrsensor dorr 3 fram|88.25907-6025|5V matning | 0.5V stangd - 4.5V oppen.
+85|MTS 00085|Dorrsensor dorr 3 bak|88.25907-6025|5V matning | 0.5V stangd - 4.5V oppen.
+86|MTS 00086|Dorrsensor dorr 4 fram||
+86|ZBR 00086|Farthallare hastighet||
+87|MTS 00087|Dorrsensor dorr 4 bak||
+88|MTS 00088|Dorrsensor dorr 5 fram||
+89|MTS 00089|Dorrsensor dorr 5 bak||
+90|MTS 00090|C3-signal||
+91|EDC 00091|Gaspedallage||
+92|EDC 00092|Aktuellt moment / maxmoment||
+92|MTS 00092|Pneumatisk tatning||
+94|EDC 00094|Matartryck bransle||
+94|MTS 00094|Rod/gron display||
+95|MTS 00095|Trycklos summer||
+96|MTS 00096|Busshallplatsbroms||
+96|ZBR 00096|Bransleniva 1||
+97|EDC 00097|Vatten i branslefilter|51.12503-0088|Dranera forfilter pa chassi bak.
+97|MTS 00097|Stoppbegaran display forare||
+98|EDC 00098|Oljeniva motor||
+98|MTS 00098|Barnvagn display forare||
+100|EDC 00100|Oljetryck motor for lagt|51.27421-0212|Tomgang > 1.2 bar | Varvtal > 3.5 bar. Stanna motorn omedelbart och kolla oljan.
+101|EDC 00101|Vevhustryck||
+102|EDC 00102|Laddtryck / Laddtryckgivare|51.27421-0232|5V DC | Tomgang 1.0-1.3V | Fullast 3.5-4.5V. Rengor givaren.
+103|EDC 00103|Turbovarvtal||
+105|EDC 00105|Laddlufttemperatur||
+107|EDC 00107|Luftfiltertryck||
+108|EDC 00108|Barometertryck||
+109|EDC 00109|Kylvatsketryck||
+110|EDC 00110|Kylvatsketemperatur for hog|51.27421-0118|NTC: 20C=2.5kOhm | 80C=320Ohm | 100C=180Ohm. Kolla niva, flakt och kylare.
+111|EDC 00111|Kylvatskeniva for lag|81.27421-0214|Niva OK = 0 Ohm | Lag niva = OL. Kontrollera flottoren i expansionskarlet.
+119|RET 00119|Hus tryck retarder||
+120|RET 00120|Temperatur retarderolja||
+132|CNG 00132|Luftmassa||
+157|EDC 00157|Railtryck||
+158|EDC 00158|Batterispanning kopplad||
+159|EDC 00159|Gasmatningstryck|51.10302-6048|In = 200 bar | Railtryck ut = 8 bar. Kolla kylvatskeslangar till regulator.
+161|TCU 00161|Vaxellada ingaende varvtal||
+162|TCU 00162|Vaxellada utgaende varvtal||
+163|TCU 00163|Oljetemperatur vaxellada||
+164|TCU 00164|Oljetryck vaxellada||
+168|EDC 00168|Batterispanning||
+171|EDC 00171|Utetemperatur||
+173|EDC 00173|Avgastemperatur fore partikelfilter||
+174|EDC 00174|Bransletemperatur||
+175|EDC 00175|Oljetemperatur motor||
+177|TCU 00177|Vaxelladsoljetemperatur||
+190|EDC 00190|Motorvarvtal / Vevaxelgivare|51.27120-0038|R = 800-1100 Ohm | AC vid start > 0.5V~. Kolla metallspan och luftgap.
+191|TCU 00191|Vaxellada utgaende varvtal||
+228|RAS 00228|Hastighetsmatare givare||
+245|ZBR 00245|Fordons kilometerstand||
+359|EDC 00359|Kickdown kontakt||
+411|EDC 00411|EGR-tryck||
+412|EDC 00412|EGR-temperatur||
+512|EMOS 00512|Forare begart moment||
+513|EDC 00513|Motormoment||
+514|EDC 00514|Friktionsmoment motor||
+518|EDC 00518|Begart moment||
+520|RET 00520|Aktuellt retardermoment||
+521|EBS 00521|Bromspedal lage||
+523|TCU 00523|Aktuell vaxel||
+524|TCU 00524|Vald vaxel||
+525|TCU 00525|Borvarde vaxel||
+544|CRT 00544|Felaktig motorvarvtalssignal||
+556|RET 00556|Referensmoment retarder||
+558|ZBR 00558|Tomkorningskontakt||
+560|CRT 00560|CAN-meddelande ETC1||
+561|EBS 00561|ASR motorkontrollkontakt||
+562|EBS 00562|ASR bromskontrollkontakt||
+563|EBS 00563|ABS aktiv signal||
+571|EDC 00571|Motorbroms||
+572|RET 00572|Retarderkontakt vaxelhjalp||
+573|EDC 00573|Motorbroms kontakt||
+578|ZBR 00578|Bakaxeltemperatur||
+582|ECAS 00582|Axellast||
+595|ZBR 00595|Farthallare aktiv||
+597|EBS 00597|Bromskontakt signal||
+598|KSM 00598|Kopplingskontakt signal||
+601|ZBR 00601|Farthallare ateruppta kontakt||
+603|EBS 00603|Bromspedalmodul kontakt 2||
+609|EDC 00609|Motor CAN / centralenhet||
+617|EBS 00617|Parkeringsbroms utgang||
+620|RAS 00620|Matning rattvinkelgivare|81.25937-0045|Matning 24V DC | Vinkelgivare 0.5-4.5V. Kolla hydrauloljeniva RAS.
+627|EBS 00627|Overvakning spanning PIN X1/16-X1/17||
+629|ZBR 00629|Styrenhetsspecifik||
+630|EDC 00630|Kalibrering EDC||
+637|EDC 00637|Tidgivare / kamgivare||
+638|EDC 00638|Stalldon / rack actuator||
+639|ZBR 00639|SAE J1939 datalank||
+645|EBS 00645|CAN tachograf kommunikation||
+647|EDC 00647|Flaktkoppling||
+651|EDC 00651|Injektor cylinder 1|51.10100-6018|Injektor R = 1.5-3.0 Ohm | 24V DC.
+652|EDC 00652|Injektor cylinder 2|51.10100-6018|Injektor R = 1.5-3.0 Ohm | 24V DC.
+653|EDC 00653|Injektor cylinder 3|51.10100-6018|Injektor R = 1.5-3.0 Ohm | 24V DC.
+654|EDC 00654|Injektor cylinder 4|51.10100-6018|Injektor R = 1.5-3.0 Ohm | 24V DC.
+655|EDC 00655|Injektor cylinder 5|51.10100-6018|Injektor R = 1.5-3.0 Ohm | 24V DC.
+656|EDC 00656|Injektor cylinder 6|51.10100-6018|Injektor R = 1.5-3.0 Ohm | 24V DC.
+697|EDC 00697|Gaspedal PWM1||
+698|EDC 00698|Gaspedal PWM2||
+699|EDC 00699|Gaspedal PWM1 och PWM2||
+702|KSM 00702|Jordkontakt utgang||
+703|KSM 00703|Kontakt Kl.30 utgang||
+704|KSM 00704|Kontakt 2 Kl.30 utgang||
+705|KSM 00705|Kontakt 3 Kl.30 utgang||
+706|KSM 00706|Kontakt 4 Kl.30 utgang||
+707|KSM 00707|Kontakt 5 Kl.30 utgang||
+708|KSM 00708|Jordkontakt 2 utgang||
+709|KSM 00709|Jordkontakt 3 utgang||
+711|EDC 00711|Huvudinsprutning varaktighet||
+723|EDC 00723|Hjalp motorvarvtalsgivare / vevaxel||
+724|EDC 00724|Kamaxelgivare||
+731|CNG 00731|Knackgivare 1||
+734|EDC 00734|Magnetventil krets 1||
+735|EDC 00735|Magnetventil krets 2||
+736|EDC 00736|Magnetventil krets 3||
+737|EDC 00737|Magnetventil krets 4||
+738|EDC 00738|Magnetventil tryckregulator||
+739|EDC 00739|Magnetventil regenerering||
+743|RET 00743|Pa/av ventil retarder||
+744|RET 00744|Proportionalventil retarder||
+746|EBS 00746|Differentialsparr ventil||
+748|RET 00748|Retarder aktiverad||
+764|RET 00764|Tryckgivare hus tryck retarder||
+767|TCU 00767|Backvaxel kontakt||
+770|TCU 00770|Split H||
+771|TCU 00771|Split L||
+773|TCU 00773|DNR kontakt||
+780|TCU 00780|Neutralindikator vaxellada||
+789|EBS 00789|Hjulgivare hjul 1 (Axel 1 Vanster)|81.27120-6220|R = 900-1800 Ohm | AC > 0.2V~. Tryck in givaren helt mot polhjulet.
+790|EBS 00790|Hjulgivare hjul 2 (Axel 1 Hoger)|81.27120-6221|R = 900-1800 Ohm | AC > 0.2V~. Tryck in givaren helt mot polhjulet.
+791|EBS 00791|Hjulgivare hjul 3 (Axel 2 Vanster Drivaxel)|81.27120-6118|R = 900-1800 Ohm | AC > 0.2V~. Kontrollera kablage vid portalaxel.
+792|EBS 00792|Hjulgivare hjul 4 (Axel 2 Hoger Drivaxel)|81.27120-6119|R = 900-1800 Ohm | AC > 0.2V~. Kontrollera kablage vid portalaxel.
+793|EBS 00793|Hjulgivare hjul 5 (Axel 3 Vanster Lopaxel RAS)|81.27120-6216|R = 900-1800 Ohm | AC > 0.2V~. Kontrollera kablage vid 3:e axeln.
+794|EBS 00794|Hjulgivare hjul 6 (Axel 3 Hoger Lopaxel RAS)|81.27120-6217|R = 900-1800 Ohm | AC > 0.2V~. Kontrollera kablage vid 3:e axeln.
+833|EDC 00833|Branslestang lagegivare||
+835|RAS 00835|Oljeniva signal styrning||
+876|GKR 00876|Kompressorkoppling klimat||
+877|GKR 00877|Temperaturgivare forangare||
+898|ZBR 00898|Maxhastighet begransare kontakt||
+904|EBS 00904|Framaxel hastighet||
+929|TPM 00929|Dackdata||
+932|EBS 00932|Tryckreglerventil vanster inloppsventil||
+933|EBS 00933|Tryckreglerventil hoger inloppsventil||
+938|EBS 00938|Tryckreglerventil vanster utloppsventil||
+939|EBS 00939|Tryckreglerventil hoger utloppsventil||
+944|AB 00944|Forare airbag loop 1||
+946|AB 00946|Airbag loop 2||
+948|AB 00948|SRS-lampa||
+959|ZBR 00959|Sekunder||
+960|ZBR 00960|Minuter||
+961|ZBR 00961|Timmar||
+962|ZBR 00962|Dag||
+963|ZBR 00963|Manad||
+964|ZBR 00964|Ar||
+970|EDC 00970|Gaspedalkontakt||
+974|KSM 00974|Pedalvardegivare||
+976|KSM 00976|Klar utgang||
+1007|ZBR2 01007|Trip bransle anvant gas||
+1031|ZBR2 01031|Trip medel bransleflode gas||
+1040|EBS 01040|Hjulhastighetsgivare fram vanster|81.27120-6220|R = 900-1800 Ohm.
+1041|EBS 01041|Hjulhastighetsgivare fram hoger|81.27120-6221|R = 900-1800 Ohm.
+1042|EBS 01042|ISO11992 trailer CAN avstangd||
+1043|ECAS 01043|Matningsspanning kringutrustning||
+1045|ZBR 01045|Grindlas / bromsljus utgang||
+1050|EBS 01050|Bromstryck krets 1||
+1051|EBS 01051|Bromstryck krets 2||
+1052|EBS 01052|Bromstryck krets 3||
+1053|EBS 01053|Bromstryck krets 4||
+1054|EBS 01054|Bromspedal givare||
+1055|EBS 01055|Parkeringsbroms kontakt||
+1056|EBS 01056|Trailerkontrollmodul tryck max||
+1057|EBS 01057|Trailerkontrollmodul tryck orimlig||
+1058|EBS 01058|Trailerkontrollmodul tryckgivare||
+1060|EBS 01060|Bromsbelagg slitage hjul 1|81.25937-0016|Min-tjocklek: 2-3 mm | 0.5-4.5V. Kolla glidpinnar.
+1061|EBS 01061|Bromsbelagg slitage hjul 2|81.25937-0016|Min-tjocklek: 2-3 mm | 0.5-4.5V. Kolla glidpinnar.
+1062|EBS 01062|Bromsbelagg slitage hjul 3|81.25937-0016|Min-tjocklek: 2-3 mm | 0.5-4.5V. Kolla glidpinnar.
+1063|EBS 01063|Bromsbelagg slitage hjul 4|81.25937-0016|Min-tjocklek: 2-3 mm | 0.5-4.5V. Kolla glidpinnar.
+1064|EBS 01064|Bromsbelagg slitage hjul 5|81.25937-0016|Min-tjocklek: 2-3 mm | 0.5-4.5V. Kolla glidpinnar.
+1065|EBS 01065|Bromsbelagg slitage hjul 6|81.25937-0016|Min-tjocklek: 2-3 mm | 0.5-4.5V. Kolla glidpinnar.
+1066|EBS 01066|Servicebromsmodul||
+1067|EBS 01067|Servicebromsmodul signal 1 okande||
+1068|EBS 01068|Servicebromsmodul signal 2 minskande|81.25937-0016|0.5-4.5V. Kontrollera bromspedalmodul och glidpinnar.
+1070|EBS 01070|Rattvinkelgivare||
+1071|EBS 01071|ESP girhastighet||
+1072|EBS 01072|Motorbroms kontakt / ESP||
+1079|EDC 01079|Matning railtryckgivare||
+1080|EDC 01080|Matning bransle laddtryck oljetryck givare||
+1239|EDC 01239|Branslelackage||
+1720|ECAS 01720|Hojdgivare fram vanster|81.25937-0037|R = 80-160 Ohm.
+1721|ECAS 01721|Hojdgivare fram hoger|81.25937-0037|R = 80-160 Ohm.
+1722|ECAS 01722|Hojdgivare bak vanster|81.25937-0037|R = 80-160 Ohm.
+1723|ECAS 01723|Hojdgivare bak hoger|81.25937-0037|R = 80-160 Ohm.
+1724|ECAS 01724|Luftventil fram vanster||
+1725|ECAS 01725|Luftventil fram hoger||
+1726|ECAS 01726|Luftventil bak vanster||
+1727|ECAS 01727|Luftventil bak hoger||
+1728|ECAS 01728|Kneeling ventil||
+1730|ECAS 01730|Lufttryck ECAS||
+1800|Dorr 01800|Dorr 1 motor||
+1805|Dorr 01805|Dorr 2 motor||
+1810|Dorr 01810|Dorr 3 motor||
+1900|KSM 01900|Klimatkompressor||
+1901|KSM 01901|Tryckgivare klimat hogtryck||
+1902|KSM 01902|Tryckgivare klimat lagtryck||
+1903|KSM 01903|Temperaturgivare kupe||
+1904|KSM 01904|Temperaturgivare uteluft||
+1905|KSM 01905|Temperaturgivare forangare||
+1906|KSM 01906|Flaktmotor fram||
+1907|KSM 01907|Flaktmotor tak||
+1908|KSM 01908|Varmeventil fram|81.61967-6022|24V DC Solenoid (Frontbox/Defroster).
+1909|KSM 01909|Varmeventil kupe|36.77962-6009|24V DC Buschjost DN28 (alt. DN22: 36.77962-6008). R = 25-45 Ohm.
+1910|KSM 01910|Cirkulationspump varme|81.06500-6582|24V DC.
+1911|KSM 01911|Tillsatsvarmare Webasto / Valeo|11120613A|Blinkkod 12 = Varmelas (ta ur sakring > 10 sek).
+1912|KSM 01912|Branslepump tillsatsvarmare||
+1913|KSM 01913|Glodstift tillsatsvarmare||
+1914|KSM 01914|Flakt tillsatsvarmare||
+1915|KSM 01915|Temperaturgivare tillsatsvarmare||
+1916|KSM 01916|Overhettning tillsatsvarmare||
+1917|KSM 01917|Spjallmotor luft||
+1918|KSM 01918|Spjallmotor varme||
+1919|KSM 01919|CAN klimatmodul||
+1920|KSM 01920|Matning klimatmodul||
+1921|KSM 01921|Klimatpanel|34.25814-7001|Bader E4C Testlage: T1+T5 (CodE), Servicekod: T1, T2, T2.
+1922|KSM 01922|Kondensorflakt||
+1923|KSM 01923|Magnetkoppling kompressor||
+2000|ZBR 02000|Tandning Kl.15||
+2001|ZBR 02001|Matning Kl.30||
+2002|ZBR 02002|Matning Kl.31 jord||
+2003|ZBR 02003|Startmotor rela||
+2004|ZBR 02004|Generator laddning||
+2005|ZBR 02005|Halvljus vanster||
+2006|ZBR 02006|Halvljus hoger||
+2007|ZBR 02007|Helljus vanster||
+2008|ZBR 02008|Helljus hoger||
+2009|ZBR 02009|Blinkers vanster||
+2010|ZBR 02010|Blinkers hoger||
+2011|ZBR 02011|Bromsljus||
+2012|ZBR 02012|Backljus||
+2013|ZBR 02013|Dimljus fram||
+2014|ZBR 02014|Dimljus bak||
+2015|ZBR 02015|Torkarmotor||
+2016|ZBR 02016|Spolarpump||
+2017|ZBR 02017|Signalhorn||
+2018|ZBR 02018|Branslenivagivare||
+2019|ZBR 02019|Dorrkontakt||
+2020|ZBR 02020|CAN ZBR||
+2021|ZBR 02021|Sakring / rela utgang||
+2022|ZBR 02022|Instrumentbelysning||
+2023|ZBR 02023|Innerbelysning||
+2791|EDC 02791|EGR-ventil||
+3026|TCU 03026|CAN motorkonfiguration||
+3055|EDC 03055|Kalibrering railtryckgivare||
+3082|EDC 03082|Laddtryck avvikelse|51.27421-0232|5V DC | Kontrollera laddluftslangar och laddtryckgivare.
+3099|EDC 03099|Railtryckgivare||
+3164|TCU 03164|CAN EEC1 gaspedal||
+3216|EDC 03216|NOx fore SCR|51.15408-0015|CAN = 60 Ohm | 24V matning. Kolla 24V-sakring till NOx-givare.
+3226|EDC 03226|NOx efter SCR|51.15408-0015|CAN = 60 Ohm | 24V matning. Kontrollera kablage och NOx-givare.
+3251|EDC 03251|DPF differenstryck / igensatt partikelfilter|51.27421-0238|Kontrollera tryckslangar och regenerering.
+3361|EDC 03361|AdBlue-niva|81.15403-6082|AdBlue-pump = 5-9 bar. Kontrollera niva och rengor doseraren.
+3362|EDC 03362|AdBlue-temperatur||
+3512|EBS 03512|EBS OBD rod varningslampa||
+3516|EDC 03516|AdBlue-tryck||
+3610|EDC 03610|Mottryck DPF||
+3776|EDC 03776|Railtryckgivare||
+3778|EDC 03778|Branslemangd / lackage||
+3779|EDC 03779|Injektorlackage||
+3788|EDC 03788|Railtryck for lagt||
+3936|EDC 03936|DPF full||
+4221|EDC 04221|Avgastemperaturgivare||
+4296|EDC 04296|NOx-varmare||
+4297|EDC 04297|NOx syre||
+4298|EDC 04298|NOx-koncentration||
+4304|EDC 04304|Matning NOx-givare||
+4429|EDC 04429|NOx efter SCR for lagt||
+5000|ECO2 05000|ZF miljovillkor||
+5000|HDS 05000|Lufttryck efter munstycke utvardering||
+5000|ZBR2 05000|Audiovisuell varningsenhet och display||
+5000|ZFR 05000|CAN EDC meddelande EEC1||
+5001|CRT 05001|CAN meddelande motortemperatur||
+5001|HDS 05001|Tryckluftstryck||
+5001|RAS 05001|Oljeniva kontroll||
+5001|WSK 05001|Retarder ackumulator laddventil||
+5001|ZBR2 05001|Kontroll instrumentfel||
+5002|CRT 05002|CAN meddelande EEC1||
+5002|HDS 05002|Temperatur fore katalysator||
+5002|RAS 05002|Rattvinkelgivare framaxel||
+5002|WSK 05002|Ventil momentomvandlare lockup koppling||
+5002|ZBRO 05002|Larmniva rod prio 1 kontroll||
+5003|CRT 05003|CAN meddelande BAM||
+5003|HDS 05003|Temperatur efter katalysator||
+5003|RAS 05003|Rattvinkelgivare styrd bakaxel|81.25937-0045|0.5-4.5V | 24V matning.
+5003|ZBRO 05003|Slack displaybelysning||
+5004|CRT 05004|CAN meddelanden||
+5004|HDS 05004|AdBlue tryck||
+5004|RAS 05004|Hastighetsmatare / EBC hastighetssignal jamforelse||
+5004|WSK 05004|Retarder proportionalventil||
+5004|ZBRO 05004|Display dimning||
+5005|CRT 05005|Avgastemperaturgivare||
+5005|HDS 05005|AdBlue temperatur i pumpmodul||
+5005|RAS 05005|Avstangningsventil||
+5005|WSK 05005|Retarder proportionalventil fel||
+5006|CRT 05006|Avgas differenstryckgivare||
+5006|HDS 05006|EEPROM fel||
+5006|RAS 05006|Reglerventil arbetskrets||
+5006|WSK 05006|Utgang jordretur proportionalventil||
+5007|CRT 05007|Laddlufttemperaturgivare||
+5007|HDS 05007|Fryscykler rakna||
+5007|RAS 05007|Avvikelse borvarde rattvinkel bakaxel||
+5008|CRT 05008|Motorbroms spjall||
+5008|HDS 05008|Nodstopp||
+5008|RAS 05008|Overvakningskrets styrenhet||
+5008|WSK 05008|Turbinvarvtal ingen signal||
+5008|ZBRO 05008|Displaybyte 2||
+5009|CRT 05009|CRT temperatur for lag for regenerering||
+5009|HDS 05009|Detektering frusna ledningar||
+5009|RAS 05009|Arbetskrets styrenhet ventilkontroll||
+5009|WSK 05009|Givare kylvatttentemperatur||
+5009|ZBRO 05009|Horn||
+5010|CRT 05010|CRT regenererar ej trots ratt filtertemperatur||
+5010|HDS 05010|NOx-givare||
+5010|WSK 05010|Aterkoppling strom proportionalventil utgang||
+5011|CRT 05011|CRT blockerad maste rengoras||
+5011|HDS 05011|Varme returledning||
+5011|WSK 05011|Fordonsspanning Kl.30||
+5012|CRT 05012|CRT temperatur for hog||
+5012|ECO2 05012|Lastgivare A3||
+5012|HDS 05012|Tryckluftventil||
+5012|RAS 05012|CAN signal hastighetsmatare hastighet||
+5012|WSK 05012|Fordonsspanning Kl.15||
+5013|CRT 05013|Laddlufttemperatur utanfor tillatet omrade||
+5013|ECO2 05013|Spanning utgang 5V AU||
+5013|HDS 05013|Varme tillforselledning||
+5013|RAS 05013|CAN signal EBC fordonshastighet||
+5013|ZBRO 05013|Matning instrumentbelysning||
+5014|CRT 05014|CAN meddelande EEC3||
+5014|ECO2 05014|Retarder kontrollspak A12||
+5014|HDS 05014|Inre varme||
+5014|RAS 05014|CAN signal motorvarvtal||
+5014|ZBRO 05014|Display dag/natt omkoppling||
+5015|CRT 05015|CAN meddelande tid/datum||
+5015|ECO2 05015|Spanningbortfall||
+5015|HDS 05015|Varme tryckutjamning||
+5015|RAS 05015|CAN signal vikt||
+5015|WSK 05015|Checksumma driftstimrakna||
+5016|CRT 05016|CAN meddelande fordonsfrigang||
+5016|ECO2 05016|Brytare retarder pedal digital S12||
+5016|HDS 05016|Pumpvarme||
+5016|RAS 05016|CAN signal lyftaxel||
+5016|WSK 05016|Checksumma felminne||
+5017|CRT 05017|AGR spjall||
+5017|ECO2 05017|Retarder temperaturgivare B4||
+5017|HDS 05017|Varme tryckledning||
+5017|RAS 05017|CAN signal parkeringsbroms||
+5017|WSK 05017|Databuss meddelande EEC2 fran FFR||
+5018|CRT 05018|Internt systemfel||
+5018|ECO2 05018|Sump temperaturgivare B14||
+5018|HDS 05018|AdBlue doseringsventil||
+5018|RAS 05018|CAN signal bus sandare-mottagare||
+5018|WSK 05018|Motorbroms||
+5019|CRT 05019|EEPROM minne defekt||
+5019|HDS 05019|AdBlue varmeventil||
+5019|RAS 05019|Kalibrera parametervarde||
+5019|WSK 05019|Internt systemfel styrenhet||
+5019|ZBRO 05019|Omborddiagnos fel||
+5020|CRT 05020|Avgastemperatur efter filter||
+5020|HDS 05020|AdBlue niva rimlighetsfel||
+5020|RAS 05020|ZF miljovillkor||
+5020|WSK 05020|Databuss meddelande TSC1 bromsmoment||
+5021|CRT 05021|CAN meddelande ETC1||
+5021|ECO2 05021|Utgang vaxelelement A ventil Y17||
+5021|HDS 05021|Pumpvarvtal||
+5021|WSK 05021|CAN minnesoverflode||
+5022|CRT 05022|CRT filter utbrant eller ej monterat||
+5022|ECO2 05022|Utgang vaxelelement B ventil Y16||
+5022|HDS 05022|Luftmatningsventil utgangssteg||
+5022|WSK 05022|CAN avstangd||
+5023|ECO2 05023|Utgang vaxelelement C ventil Y15||
+5023|HDS 05023|Blocked munstycke||
+5024|ECO2 05024|Utgang vaxelelement D ventil Y14||
+5024|HDS 05024|Lufttryckgivare rimlighet||
+5024|ZBRO 05024|Yttertemperatur||
+5025|ECO2 05025|Utgang vaxelelement E ventil Y13||
+5025|HDS 05025|Tryckluftfel vid start||
+5025|RAS 05025|Kalibrering||
+5025|WSK 05025|Databuss meddelande EEC1 fran FFR||
+5025|ZBRO 05025|Isvarning||
+5026|ECO2 05026|Utgang vaxelelement F ventil Y12||
+5026|HDS 05026|Blockering tryckluftventil||
+5026|RAS 05026|Omgivningstemperatur||
+5027|ECO2 05027|Utgang vaxelelement G ventil Y11||
+5027|HDS 05027|Tryckluft ej rimlig||
+5027|RAS 05027|Bakaxel for nara matstopp||
+5027|WSK 05027|Databuss meddelande ETC1_TCU||
+5028|ECO2 05028|Utgang momentomvandlare lockup WK ventil Y18||
+5028|HDS 05028|Temperatur fore katalysator||
+5029|ECO2 05029|Utgang retarder ackumulatorventil Y2||
+5029|HDS 05029|Hydraulfel||
+5029|WSK 05029|Tid/datum meddelande fran TCO||
+5501|PTM 05501|Timeout CAN EDC2||
+5502|PTM 05502|Timeout CAN EDC3||
+5503|PTM 05503|Timeout CAN EDC4||
+5595|PTM 05595|CAN ingaende axelvarvtal||
+5596|PTM 05596|CAN insugstemperatur||
+6040|ZBR 06040|Signal bakaxellast EBS CAN||
+6041|ZBR 06041|Signal fordonslast ECAS CAN||
+`;
+
+  const FMI_LIST = [
+    { fmi: "FMI 00", desc: "For hogt varde (over maxgrans)" },
+    { fmi: "FMI 01", desc: "For lagt varde (under mingrans)" },
+    { fmi: "FMI 02", desc: "Felaktigt / orimligt varde" },
+    { fmi: "FMI 03", desc: "Spanning for hog / kortslutning till plus (+24V)" },
+    { fmi: "FMI 04", desc: "Spanning for lag / kortslutning till jord / ingen signal" },
+    { fmi: "FMI 05", desc: "Avbrott i kretsen (open circuit)" },
+    { fmi: "FMI 06", desc: "Kortslutning / strom for hog" },
+    { fmi: "FMI 07", desc: "Mekaniskt fel / svarar ej" },
+    { fmi: "FMI 08", desc: "Felaktig frekvens / pulssignal" },
+    { fmi: "FMI 09", desc: "CAN timeout / kommunikationsfel" },
+    { fmi: "FMI 10", desc: "Felaktig forandringshastighet" },
+    { fmi: "FMI 12", desc: "Defekt komponent / styrenhet" },
+    { fmi: "FMI 13", desc: "Kalibrering fel / ej inlard" },
+    { fmi: "FMI 14", desc: "Sarskild instruktion / driftvillkor" },
+    { fmi: "FMI 16", desc: "Hogt varde (måttligt over)" },
+    { fmi: "FMI 17", desc: "Lag varde (måttligt under)" },
+    { fmi: "FMI 18", desc: "Lag varde (kritiskt under)" },
+    { fmi: "FMI 31", desc: "Tillstand aktivt / information" }
+  ];
+
+  const STORAGE_KEY = "man_a44_spn_database_v1";
+  let spnDatabase = [];
+
+  function parseRawDb() {
+    const lines = RAW_SPN_DATA.trim().split("\n");
+    const seen = new Set();
+    const list = [];
+    lines.forEach((line, idx) => {
+      const parts = line.split("|");
+      if (parts.length < 3) return;
+      const spn = parseInt(parts[0].trim(), 10);
+      const kod = parts[1].trim();
+      const namn = parts[2].trim();
+      const art = (parts[3] || "").trim();
+      const tech = (parts[4] || "").trim();
+      const key = spn + "_" + kod.toUpperCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push({
+        id: "def_" + idx + "_" + spn,
+        spn: spn,
+        kod: kod,
+        ecu: kod.split(" ")[0].toUpperCase(),
+        namn: namn,
+        art: art,
+        tech: tech
+      });
+    });
+    return list;
+  }
+
+  function loadDatabase() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          spnDatabase = parsed;
+          return;
+        }
+      }
+    } catch (e) {}
+    spnDatabase = parseRawDb();
+    saveDatabase();
+  }
+
+  function saveDatabase() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(spnDatabase));
+    } catch (e) {
+      alert("Kunde inte spara i webblasarens minne.");
+    }
+  }
+
+  function toggleSpnSection() {
+    const ws = document.getElementById("spn_workspace");
+    ws.classList.toggle("hidden");
+  }
+
+  function switchView(view) {
+    document.getElementById("tab-spn").classList.toggle("active", view === "spn");
+    document.getElementById("tab-fmi").classList.toggle("active", view === "fmi");
+    document.getElementById("view_spn").classList.toggle("hidden", view !== "spn");
+    document.getElementById("view_fmi").classList.toggle("hidden", view !== "fmi");
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAll() {
+    const q = document.getElementById("search_input").value.toLowerCase().trim();
+    const ecuFilter = document.getElementById("ecu_filter").value;
+    const container = document.getElementById("spn_container");
+
+    const sorted = [...spnDatabase].sort((a, b) => a.spn - b.spn || a.kod.localeCompare(b.kod));
+    document.getElementById("spn_count").innerText = sorted.length;
+
+    const filtered = sorted.filter(item => {
+      let matchEcu = true;
+      if (ecuFilter !== "ALL") {
+        if (ecuFilter === "ZBR") matchEcu = item.ecu.startsWith("ZBR");
+        else if (ecuFilter === "TCU") matchEcu = (item.ecu === "TCU" || item.ecu === "ECO2");
+        else if (ecuFilter === "RET") matchEcu = (item.ecu === "RET" || item.ecu === "WSK");
+        else if (ecuFilter === "KSM") matchEcu = (item.ecu === "KSM" || item.ecu === "GKR");
+        else if (ecuFilter === "PTM") matchEcu = (item.ecu === "PTM" || item.ecu === "EMOS" || item.ecu === "FFR" || item.ecu === "ZFR");
+        else if (ecuFilter === "CRT") matchEcu = (item.ecu === "CRT" || item.ecu === "HDS");
+        else matchEcu = (item.ecu === ecuFilter);
+      }
+      const matchText = !q ||
+        String(item.spn).includes(q) ||
+        item.kod.toLowerCase().includes(q) ||
+        item.namn.toLowerCase().includes(q) ||
+        (item.art && item.art.toLowerCase().includes(q)) ||
+        (item.tech && item.tech.toLowerCase().includes(q));
+      return matchEcu && matchText;
+    });
+
+    document.getElementById("filter_status").innerText = `Visar ${filtered.length} av ${sorted.length} SPN-koder`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px;">Inga SPN-koder matchade din sokning.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => `
+      <div class="spn-card">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge-spn">SPN ${item.spn}</span>
+            <span class="badge-ecu">${escapeHtml(item.kod)}</span>
+            ${item.art ? `<span class="badge-art">🏷️ ${escapeHtml(item.art)}</span>` : ""}
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-sec btn-sm" onclick="openFormModal('${item.id}')">✏️ Redigera</button>
+            <button type="button" class="btn-danger btn-sm" onclick="deleteSpnItem('${item.id}')">🗑️ Ta bort</button>
+          </div>
+        </div>
+        <div class="card-title">${escapeHtml(item.namn)}</div>
+        ${item.tech ? `<div class="card-tech">⚡ ${escapeHtml(item.tech)}</div>` : ""}
+      </div>
+    `).join("");
+  }
+
+  function renderFmi() {
+    document.getElementById("fmi_container").innerHTML = FMI_LIST.map(f => `
+      <div class="fmi-item">
+        <strong>${escapeHtml(f.fmi)}</strong>
+        <span style="font-size:0.9rem;color:#cbd5e1;">${escapeHtml(f.desc)}</span>
+      </div>
+    `).join("");
+  }
+
+  function openFormModal(id = null) {
+    const modal = document.getElementById("form_modal");
+    if (id) {
+      const item = spnDatabase.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById("modal_title").innerText = "Redigera SPN " + item.spn;
+      document.getElementById("edit_id").value = item.id;
+      document.getElementById("f_spn").value = item.spn;
+      document.getElementById("f_kod").value = item.kod;
+      document.getElementById("f_namn").value = item.namn;
+      document.getElementById("f_art").value = item.art || "";
+      document.getElementById("f_tech").value = item.tech || "";
+    } else {
+      document.getElementById("modal_title").innerText = "Lagg till ny SPN-kod";
+      document.getElementById("edit_id").value = "";
+      document.getElementById("f_spn").value = "";
+      document.getElementById("f_kod").value = "";
+      document.getElementById("f_namn").value = "";
+      document.getElementById("f_art").value = "";
+      document.getElementById("f_tech").value = "";
+    }
+    modal.style.display = "flex";
+  }
+
+  function closeFormModal() {
+    document.getElementById("form_modal").style.display = "none";
+  }
+
+  function saveSpnItem() {
+    const editId = document.getElementById("edit_id").value;
+    const spn = parseInt(document.getElementById("f_spn").value, 10);
+    const kod = document.getElementById("f_kod").value.trim();
+    const namn = document.getElementById("f_namn").value.trim();
+    const art = document.getElementById("f_art").value.trim();
+    const tech = document.getElementById("f_tech").value.trim();
+
+    if (isNaN(spn) || !kod || !namn) {
+      alert("Fyll i SPN-nummer, Styrenhet/Kod och Beskrivning!");
+      return;
+    }
+
+    const ecu = kod.split(" ")[0].toUpperCase();
+
+    if (editId) {
+      const idx = spnDatabase.findIndex(x => x.id === editId);
+      if (idx !== -1) {
+        spnDatabase[idx] = { ...spnDatabase[idx], spn, kod, ecu, namn, art, tech };
+      }
+    } else {
+      const exists = spnDatabase.some(x => x.spn === spn && x.kod.toUpperCase() === kod.toUpperCase());
+      if (exists && !confirm("Denna SPN-kod finns redan. Vill du lagga till den anda?")) {
+        return;
+      }
+      spnDatabase.unshift({
+        id: "usr_" + Date.now(),
+        spn, kod, ecu, namn, art, tech
+      });
+    }
+
+    saveDatabase();
+    closeFormModal();
+    renderAll();
+  }
+
+  function deleteSpnItem(id) {
+    const item = spnDatabase.find(x => x.id === id);
+    if (!item) return;
+    if (!confirm(`Vill du ta bort SPN ${item.spn} (${item.kod})?`)) return;
+    spnDatabase = spnDatabase.filter(x => x.id !== id);
+    saveDatabase();
+    renderAll();
+  }
+
+  function resetDatabase() {
+    if (!confirm("Vill du aterstalla hela SPN-listan till original (alla dina andringar forsvinner)?")) return;
+    spnDatabase = parseRawDb();
+    saveDatabase();
+    renderAll();
+  }
+
+  function exportJson() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(spnDatabase, null, 2));
+    const a = document.createElement("a");
+    a.setAttribute("href", dataStr);
+    a.setAttribute("download", "MAN_A44_SPN_Backup.json");
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  loadDatabase();
+  renderAll();
+  renderFmi();
+</script>
+</body>
+</html>
