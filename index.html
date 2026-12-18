@@ -264,7 +264,11 @@
     renderParts();
   }
 
-  function renderParts() {
+   var partsLimit = 10;
+
+  function renderParts(resetLimit) {
+    if (resetLimit !== false) partsLimit = 10;
+
     var allParts = customParts.concat(defaultParts);
     document.getElementById("count_all").innerText = allParts.length;
     var q = document.getElementById("search_box").value.toLowerCase().trim();
@@ -288,7 +292,9 @@
       return;
     }
 
-    for (var i = 0; i < currentRenderedList.length; i++) {
+    var showCount = Math.min(partsLimit, currentRenderedList.length);
+
+    for (var i = 0; i < showCount; i++) {
       var p = currentRenderedList[i];
       var card = document.createElement("div");
       card.className = "part-card";
@@ -304,6 +310,20 @@
         '</div>' + tipHtml +
         '<button type="button" class="detail-btn" onclick="openDetailByIndex(' + i + ')">Visa detaljer</button>';
       container.appendChild(card);
+    }
+
+    if (currentRenderedList.length > partsLimit) {
+      var rem = currentRenderedList.length - partsLimit;
+      var moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "btn btn-dark";
+      moreBtn.style.marginTop = "10px";
+      moreBtn.innerText = "⬇️ Visa fler (+10) — " + rem + " kvar";
+      moreBtn.onclick = function() {
+        partsLimit += 10;
+        renderParts(false);
+      };
+      container.appendChild(moreBtn);
     }
   }
 
@@ -362,3 +382,4 @@
 </script>
 </body>
 </html>
+
