@@ -790,14 +790,19 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+  let visibleCount = 10;
 
-  function renderAll() {
+  function renderAll(resetLimit = true) {
+    if (resetLimit) visibleCount = 10;
+
     const q = document.getElementById("search_input").value.toLowerCase().trim();
     const ecuFilter = document.getElementById("ecu_filter").value;
     const container = document.getElementById("spn_container");
 
     const sorted = [...spnDatabase].sort((a, b) => a.spn - b.spn || a.kod.localeCompare(b.kod));
     document.getElementById("spn_count").innerText = sorted.length;
+
+    const isPureNumber = /^\d+$/.test(q);
 
     const filtered = sorted.filter(item => {
       let matchEcu = true;
@@ -810,23 +815,34 @@
         else if (ecuFilter === "CRT") matchEcu = (item.ecu === "CRT" || item.ecu === "HDS");
         else matchEcu = (item.ecu === ecuFilter);
       }
-      const matchText = !q ||
-        String(item.spn).includes(q) ||
-        item.kod.toLowerCase().includes(q) ||
-        item.namn.toLowerCase().includes(q) ||
-        (item.art && item.art.toLowerCase().includes(q)) ||
-        (item.tech && item.tech.toLowerCase().includes(q));
+
+      if (!q) return matchEcu;
+
+      let matchText = false;
+      if (isPureNumber) {
+        matchText = (item.spn === parseInt(q, 10));
+      } else {
+        matchText =
+          item.kod.toLowerCase().includes(q) ||
+          item.namn.toLowerCase().includes(q) ||
+          (item.art && item.art.toLowerCase().includes(q)) ||
+          (item.tech && item.tech.toLowerCase().includes(q));
+      }
       return matchEcu && matchText;
     });
 
-    document.getElementById("filter_status").innerText = `Visar ${filtered.length} av ${sorted.length} SPN-koder`;
+    const toShow = filtered.slice(0, visibleCount);
+    document.getElementById("filter_status").innerText = `Visar ${toShow.length} av ${filtered.length} SPN-koder`;
 
     if (filtered.length === 0) {
-      container.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px;">Inga SPN-koder matchade din sokning.</div>`;
+      const quickAddBtn = isPureNumber
+        ? `<div style="margin-top:12px;"><button type="button" class="btn-add" onclick="openFormModal(); document.getElementById('f_spn').value='${q}';">+ Lägg till SPN ${q} nu</button></div>`
+        : "";
+      container.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:30px;">Inga SPN-koder hittade för "<b>${escapeHtml(q)}</b>".${quickAddBtn}</div>`;
       return;
     }
 
-    container.innerHTML = filtered.map(item => `
+    let html = toShow.map(item => `
       <div class="spn-card">
         <div class="card-top">
           <div class="badges">
@@ -843,6 +859,18 @@
         ${item.tech ? `<div class="card-tech">⚡ ${escapeHtml(item.tech)}</div>` : ""}
       </div>
     `).join("");
+
+    if (filtered.length > visibleCount) {
+      const remaining = filtered.length - visibleCount;
+      html += `<button type="button" class="btn-sec" style="width:100%;justify-content:center;padding:12px;margin-top:6px;" onclick="loadMoreSpn()">⬇️ Visa fler (+10) — ${remaining} kvar</button>`;
+    }
+
+    container.innerHTML = html;
+  }
+
+  function loadMoreSpn() {
+    visibleCount += 10;
+    renderAll(false);
   }
 
   function renderFmi() {
@@ -867,7 +895,7 @@
       document.getElementById("f_art").value = item.art || "";
       document.getElementById("f_tech").value = item.tech || "";
     } else {
-      document.getElementById("modal_title").innerText = "Lagg till ny SPN-kod";
+      document.getElementById("modal_title").innerText = "Lägg till ny SPN-kod";
       document.getElementById("edit_id").value = "";
       document.getElementById("f_spn").value = "";
       document.getElementById("f_kod").value = "";
@@ -904,7 +932,7 @@
       }
     } else {
       const exists = spnDatabase.some(x => x.spn === spn && x.kod.toUpperCase() === kod.toUpperCase());
-      if (exists && !confirm("Denna SPN-kod finns redan. Vill du lagga till den anda?")) {
+      if (exists && !confirm("Denna SPN-kod finns redan. Vill du lägga till den ändå?")) {
         return;
       }
       spnDatabase.unshift({
@@ -928,7 +956,7 @@
   }
 
   function resetDatabase() {
-    if (!confirm("Vill du aterstalla hela SPN-listan till original (alla dina andringar forsvinner)?")) return;
+    if (!confirm("Vill du återställa hela SPN-listan till original (alla dina ändringar försvinner)?")) return;
     spnDatabase = parseRawDb();
     saveDatabase();
     renderAll();
