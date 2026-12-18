@@ -45,8 +45,7 @@
     .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
     .chip { flex: 0 0 auto; padding: 8px 13px; border-radius: 20px; border: 1px solid var(--border); background: white; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
     .chip.active { background: var(--dark); color: white; border-color: var(--dark); }
-    .chip-spn { border-color: #E4002B; color: #E4002B; }
-    .chip-spn.active { background: #E4002B; color: white; }
+    .chip-link { background: var(--primary); color: white; border-color: var(--primary); }
 
     input[type="text"], textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; background: #FAFAFC; color: var(--text); margin-bottom: 8px; }
 
@@ -116,7 +115,7 @@
   <div class="card">
     <div class="chips">
       <button type="button" class="chip active" id="chip-all" onclick="selectZone('all', 'Alla delar')">Alla (<span id="count_all">0</span>)</button>
-      <button type="button" class="chip chip-spn" id="chip-spn" onclick="selectZone('spn', 'Felkoder (SPN / FMI)')">⚠️ Felkoder (SPN)</button>
+      <button type="button" class="chip chip-link" onclick="window.location.href='spn.html'">⚠️ SPN-koder</button>
       <button type="button" class="chip" id="chip-broms" onclick="selectZone('broms', 'Bromssystem')">Broms</button>
       <button type="button" class="chip" id="chip-kyl" onclick="selectZone('kyl', 'Kylvätskesystem')">Kylsystem</button>
       <button type="button" class="chip" id="chip-engine" onclick="selectZone('engine', 'Motor')">Motor</button>
@@ -127,7 +126,7 @@
       <button type="button" class="chip" id="chip-front" onclick="selectZone('front', 'Front/El')">Front/El</button>
     </div>
 
-    <input type="text" id="search_box" placeholder="Sök del, SPN-kod eller Artikelnummer (t.ex. 81.50820, 81.52155)..." oninput="renderParts()" />
+    <input type="text" id="search_box" placeholder="Sök del, placering eller Artikelnummer (t.ex. 81.50820, 81.52155)..." oninput="renderParts()" />
     <button type="button" class="btn btn-dark" onclick="openAddModal()">+ Lägg till egen del / artikelnummer</button>
   </div>
 
@@ -151,8 +150,8 @@
 
   <div class="modal" id="add_modal">
     <div class="modal-content">
-      <h3 style="margin-top:0;">Lägg till ny del / felkod</h3>
-      <label>Delens namn eller SPN-kod:</label>
+      <h3 style="margin-top:0;">Lägg till ny del / artikelnummer</h3>
+      <label>Delens namn:</label>
       <input type="text" id="new_name" placeholder="t.ex. Bromsbelägg fram" />
       <label>Kategori:</label>
       <select id="new_zone">
@@ -164,7 +163,6 @@
         <option value="chassis">Axlar, Luft &amp; Drivlina</option>
         <option value="doors">Dörrar &amp; Kaross</option>
         <option value="front">Front &amp; Förarplats</option>
-        <option value="spn">Felkoder (SPN / FMI)</option>
       </select>
       <label>MAN Artikelnummer (Valfritt):</label>
       <input type="text" id="new_art" placeholder="t.ex. 81.50820-6056" />
@@ -180,6 +178,7 @@
       <button type="button" class="btn btn-muted" onclick="closeAddModal()">Avbryt</button>
     </div>
   </div>
+
 <script>
   var svgIcons = {
     disc: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#CFD8DC" stroke="#37474F" stroke-width="3"/><circle cx="32" cy="32" r="16" fill="none" stroke="#607D8B" stroke-width="2" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="7" fill="#37474F"/><path d="M44 12 A24 24 0 0 1 54 36 L44 34 A14 14 0 0 0 38 18 Z" fill="#E4002B"/></svg>',
@@ -195,8 +194,7 @@
     door: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="10" width="40" height="44" rx="3" fill="#00838F" stroke="#004D40" stroke-width="2"/><line x1="32" y1="10" x2="32" y2="54" stroke="#FFFFFF" stroke-width="2"/><rect x="17" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/><rect x="37" y="16" width="10" height="18" rx="1" fill="#E0F7FA"/></svg>',
     el: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="12" y="18" width="40" height="30" rx="4" fill="#1E252B"/><rect x="18" y="12" width="8" height="6" fill="#E4002B"/><rect x="38" y="12" width="8" height="6" fill="#0277BD"/><path d="M34 23 L26 34 L32 34 L29 43 L38 32 L32 32 Z" fill="#FFCA28"/></svg>',
     hvac: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="6" fill="#6A1B9A"/><path d="M22 24 Q26 32 22 40 M32 22 Q36 32 32 42 M42 24 Q46 32 42 40" fill="none" stroke="#FF5252" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="20" r="2.5" fill="#40C4FF"/></svg>',
-    kyl: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="14" y="12" width="36" height="40" rx="4" fill="#0288D1" stroke="#01579B" stroke-width="2"/><line x1="22" y1="16" x2="22" y2="48" stroke="#E1F5FE" stroke-width="2.5"/><line x1="32" y1="16" x2="32" y2="48" stroke="#E1F5FE" stroke-width="2.5"/><line x1="42" y1="16" x2="42" y2="48" stroke="#E1F5FE" stroke-width="2.5"/></svg>',
-    spn: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><polygon points="32,10 56,52 8,52" fill="#FFCA28" stroke="#E4002B" stroke-width="3"/><text x="32" y="45" font-size="24" font-weight="bold" fill="#1E252B" text-anchor="middle">!</text></svg>'
+    kyl: '<svg xmlns="http://w3.org" width="44" height="44" viewBox="0 0 64 64"><rect x="14" y="12" width="36" height="40" rx="4" fill="#0288D1" stroke="#01579B" stroke-width="2"/><line x1="22" y1="16" x2="22" y2="48" stroke="#E1F5FE" stroke-width="2.5"/><line x1="32" y1="16" x2="32" y2="48" stroke="#E1F5FE" stroke-width="2.5"/><line x1="42" y1="16" x2="42" y2="48" stroke="#E1F5FE" stroke-width="2.5"/></svg>'
   };
 
   var defaultParts = [
@@ -230,16 +228,7 @@
 
     { icon: "tank", zone: "cng", cat: "CNG-Gas", art: "81.12210-6034 (Tankventil) / 81.12503-0042 (CNG-filter)", name: "CNG-Gastankar, Tankventiler & Högtrycksfilter", loc: "Taket under takkåpan", multi: "Max arbetstryck = 200 bar | Magnetventil R = 15–30 Ω | 24 V DC", desc: "Gastankar med magnetventiler, PRD-säkerhetsventiler och högtrycksfilter.", tip: "Dränera CNG-filtret och byt filterinsats vid service." },
     { icon: "door", zone: "doors", cat: "Dörrar", art: "81.62640-6089 (Dörrventil) / 81.25509-0142 (Fotocell)", name: "Dörrsystem, Klämskydd & Rullstolsramp", loc: "Dörr 1, 2 och 3", multi: "Dörrventiler R = 20–40 Ω | Rampbrytare infälld = 0 Ω", desc: "Pneumatiska/eldrivna dörrar med hållplatsbroms (HSB).", tip: "Bussen kan inte köra om rampens mikrobrytare är defekt." },
-    { icon: "el", zone: "front", cat: "Front/El", art: "81.25806-7112 (ZBR2) / 81.27421-0245 (Gassensor)", name: "Elcentraler (ZBR2 / FFR) & Gassensorer", loc: "Kofferraum höger fram / Tak & Motorrum", multi: "Kl.30 = 24 V DC | CAN = 60 Ω", desc: "Centraldatorer, säkringar och gasläckagevarnare.", tip: "Vänta 2–3 min efter tändning av innan huvudbrytaren slås av." },
-
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", art: "Givare: 51.27421-0232", name: "SPN 102 / SPN 3082 - Laddtryck (Laddtryckgivare)", loc: "EDC / EGC4 (Insugningsrör)", multi: "Matning = 5 V DC | Tomgång = 1.0–1.3 V | Fullast = 3.5–4.5 V", desc: "Avvikelse i laddtryck.", tip: "Kontrollera 5V-matning och rengör givaren." },
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", art: "Givare: 51.27421-0118", name: "SPN 110 - Kylvätsketemperatur för hög", loc: "EDC / EGC4 (Termostathus)", multi: "NTC: 20°C = 2.5 kΩ | 80°C = 320 Ω | 100°C = 180 Ω", desc: "Kylvätsketemp > 98–103°C eller givarfel.", tip: "Kontrollera kylvätskenivå, fläkt och blås rent kylaren." },
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", art: "Givare: 81.27421-0214", name: "SPN 111 - Kylvätskenivå för låg", loc: "ZBR2 (Expansionskärl)", multi: "Nivå OK = 0 Ω | Låg nivå = OL", desc: "Låg kylvätskenivå eller defekt flottörgivare.", tip: "Kontrollera magnetflottören i expansionskärlet." },
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", art: "Givare: 51.27421-0212", name: "SPN 100 - Oljetryck motor för lågt", loc: "EDC / EGC4 (Oljefilterhus)", multi: "Tomgång > 1.2 bar | Varvtal > 3.5 bar", desc: "Kritiskt lågt motoroljetryck.", tip: "Stanna motorn omedelbart och kolla oljestickan." },
-    { icon: "spn", zone: "spn", cat: "Felkod Motor", art: "Givare: 51.27120-0038", name: "SPN 190 - Motorvarvtal / Vevaxelgivare", loc: "EDC / EGC4 (Svänghjulskåpa)", multi: "R = 800–1100 Ω | AC vid start > 0.5 V~", desc: "Signalfel från vevaxel- eller kamaxelgivare.", tip: "Kontrollera metallspån på givaren och luftgap." },
-    { icon: "spn", zone: "spn", cat: "Felkod Broms", art: "Givare: 81.27120-6118", name: "SPN 789–794 - ABS-givare hjul 1 till 6 (EBS)", loc: "EBS-styrdon (Hjulnav)", multi: "R = 900–1800 Ω | AC vid snurr > 0.2 V~", desc: "Avbrott, kortslutning eller fel luftgap vid polhjulet.", tip: "Tryck in ABS-givaren helt mot polhjulet." },
-    { icon: "spn", zone: "spn", cat: "Felkod Broms", art: "Givare: 81.25937-0016", name: "SPN 1045 / 1068 - Bromsbeläggslitage & EBS-tryck", loc: "EBS-styrdon (Axelmodulatorer)", multi: "Min-tjocklek: 2–3 mm | Givare = 0.5–4.5 V", desc: "Slitna bromsbelägg eller obalans i bromstryck.", tip: "Kontrollera glidpinnar i bromsoket." },
-    { icon: "spn", zone: "spn", cat: "Felkod SCR/DPF", art: "NOx: 51.15408-0015 / AdBlue: 81.15403-6082", name: "SPN 3216 / 3226 / 3251 / 3361 - NOx, DPF & AdBlue", loc: "Avgassystem & SCR-styrdon", multi: "AdBlue-pump = 5–9 bar | CAN = 60 Ω", desc: "Fel på NOx-givare, igensatt DPF eller AdBlue-dosering.", tip: "Kontrollera 24V-säkring till NOx-givare och rengör doseraren." }
+    { icon: "el", zone: "front", cat: "Front/El", art: "81.25806-7112 (ZBR2) / 81.27421-0245 (Gassensor)", name: "Elcentraler (ZBR2 / FFR) & Gassensorer", loc: "Kofferraum höger fram / Tak & Motorrum", multi: "Kl.30 = 24 V DC | CAN = 60 Ω", desc: "Centraldatorer, säkringar och gasläckagevarnare.", tip: "Vänta 2–3 min efter tändning av innan huvudbrytaren slås av." }
   ];
 
   var customParts = [];
@@ -249,7 +238,7 @@
 
   function getIconForPart(p) {
     if (p.icon && svgIcons[p.icon]) return svgIcons[p.icon];
-    var zf = { spn: svgIcons.spn, kyl: svgIcons.kyl, broms: svgIcons.disc, cng: svgIcons.tank, engine: svgIcons.engine, hvac: svgIcons.hvac, chassis: svgIcons.axle, doors: svgIcons.door, front: svgIcons.el };
+    var zf = { kyl: svgIcons.kyl, broms: svgIcons.disc, cng: svgIcons.tank, engine: svgIcons.engine, hvac: svgIcons.hvac, chassis: svgIcons.axle, doors: svgIcons.door, front: svgIcons.el };
     return zf[p.zone] || svgIcons.engine;
   }
 
@@ -268,7 +257,7 @@
     } else if (zone === "engine_all" || zone === "engine" || zone === "kyl") {
       var en = document.getElementById("btn-zone-engine_all");
       if (en) en.classList.add("active-zone");
-    } else if (zone !== "all" && zone !== "spn") {
+    } else if (zone !== "all") {
       var bz = document.getElementById("btn-zone-" + zone);
       if (bz) bz.classList.add("active-zone");
     }
@@ -351,7 +340,7 @@
     var desc = document.getElementById("new_desc").value.trim();
     var tip = document.getElementById("new_tip").value.trim();
     if (!name || !loc) { alert("Fyll i minst delens namn och placering!"); return; }
-    var cn = { spn: "Felkod SPN", kyl: "Kylsystem", broms: "Broms", engine: "Motor", hvac: "Värme/AC", cng: "CNG-Gas", chassis: "Axlar & Luft", doors: "Dörrar", front: "Front/El" };
+    var cn = { kyl: "Kylsystem", broms: "Broms", engine: "Motor", hvac: "Värme/AC", cng: "CNG-Gas", chassis: "Axlar & Luft", doors: "Dörrar", front: "Front/El" };
     customParts.unshift({ zone: zone, cat: cn[zone] || "Egen", art: art, name: name, loc: loc, multi: multi, desc: desc || "Egen anteckning", tip: tip });
     try { localStorage.setItem("man_a44_custom_parts", JSON.stringify(customParts)); } catch (e) {}
     document.getElementById("new_name").value = "";
@@ -366,13 +355,10 @@
 
   function escapeHtml(str) {
     if (!str) return "";
-    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "'");
   }
 
   renderParts();
 </script>
 </body>
 </html>
-
-
-  
