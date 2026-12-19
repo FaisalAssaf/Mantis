@@ -112,6 +112,9 @@
       <button type="button" class="btn-spn" onclick="toggleSpnSection()">⚠️ SPN</button>
       <button type="button" class="btn-add" onclick="openFormModal()">+ Lägg till SPN</button>
       <button type="button" class="btn-sec" onclick="exportJson()">⬇️ Exportera</button>
+      <button type="button" class="btn-sec" onclick="document.getElementById('import_file').click()">⬆️ Importera</button>
+<input type="file" id="import_file" accept=".json" class="hidden" onchange="importJson(event)" />
+
       <button type="button" class="btn-danger" onclick="resetDatabase()">↺ Återställ</button>
     </div>
   </header>
@@ -974,6 +977,31 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
+  }
+  function importJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!Array.isArray(imported) || imported.length === 0 || !imported[0].spn) {
+          alert("Ogiltig backup-fil! Välj en giltig MAN_A44_SPN_Backup.json-fil.");
+          return;
+        }
+        if (!confirm(`Vill du importera ${imported.length} SPN-koder? Detta ersätter din nuvarande lista.`)) {
+          return;
+        }
+        spnDatabase = imported;
+        saveDatabase();
+        renderAll();
+        alert("Import klar! Alla SPN-koder är återställda.");
+      } catch (err) {
+        alert("Fel vid läsning av filen. Kontrollera att det är en giltig JSON-fil.");
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file);
   }
 
   loadDatabase();
